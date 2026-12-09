@@ -1,9 +1,9 @@
 /* Service Worker der Fußball-Akademie.
    Bei jedem Release VERSION erhöhen (tools/bump-version.sh macht das).
    Die Trainingsdaten liegen im localStorage des Browsers und werden hier NIE angefasst. */
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const CACHE = "akademie-" + VERSION;
-const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const CORE = ["./", "index.html", "anim.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))));

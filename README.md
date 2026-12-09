@@ -52,7 +52,7 @@ Ohne neue Versionsnummer in `sw.js` sieht das Tablet kein Update.
 | Datei | Zweck |
 |---|---|
 | `index.html` | Die ganze App: Übungen, Tests, Oberfläche, Speichern |
-| `anim.js` | Erklär-Animationen: Vorlagen und Zuordnung zu jeder Übung (Tabelle `MAP`) |
+| `anim.js` | Erklär-Animationen: Seitenansicht, Draufsicht und Fußansicht für Tricks (Vorlagen `S`, `T`, `F`; Zuordnung zu jeder Übung in der Tabelle `MAP`) |
 | `sw.js` | Service Worker: offline, Update erst nach Tipp auf „Aktualisieren“ |
 | `manifest.webmanifest` | Name, Farben und Icons für die Installation |
 | `icons/` | App-Icon als SVG und PNG (180, 192, 512 px) |

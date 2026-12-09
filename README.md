@@ -32,7 +32,7 @@ Mit „Sicherung laden“ bzw. „Text einfügen“ kommt alles zurück, auch au
    ./tools/bump-version.sh 1.1.0
    git commit -am "Version 1.1.0: …" && git push
    ```
-2. Die Action „Veröffentlichen (GitHub Pages)“ baut die Seite und veröffentlicht sie nach ca. 1–2 Minuten (Reiter „Actions“).
+2. GitHub Pages veröffentlicht nach ca. 1–2 Minuten.
 3. Beim nächsten Öffnen erscheint auf dem Tablet unten **„Neue Version verfügbar – Aktualisieren“**.
    Ein Tipp darauf lädt den neuen Code. Die Trainingsdaten bleiben unberührt.
 
@@ -54,11 +54,10 @@ Ohne neue Versionsnummer in `sw.js` sieht das Tablet kein Update.
 | `index.html` | Die ganze App: Übungen, Tests, Oberfläche, Speichern |
 | `sw.js` | Service Worker: offline, Update erst nach Tipp auf „Aktualisieren“ |
 | `manifest.webmanifest` | Name, Farben und Icons für die Installation |
-| `icons/icon.svg` | App-Icon; die PNG-Größen erzeugt die Action beim Veröffentlichen |
-| `.github/workflows/pages.yml` | Veröffentlicht die App auf GitHub Pages |
+| `icons/` | App-Icon als SVG und PNG (180, 192, 512 px) |
 | `tools/bump-version.sh` | Versionsnummer in `sw.js` und `index.html` setzen |
 
 ## GitHub Pages einschalten
 
-Einmalig: Repo → Settings → Pages → Source: **GitHub Actions**.
-Danach unter „Actions“ den Lauf „Veröffentlichen (GitHub Pages)“ einmal starten (Run workflow) – ab dann passiert das bei jedem Push automatisch.
+Einmalig: Repo → Settings → Pages → Source: **Deploy from a branch** → Branch `main`, Ordner `/ (root)` → Save.
+Ab dann wird jeder Push automatisch veröffentlicht.

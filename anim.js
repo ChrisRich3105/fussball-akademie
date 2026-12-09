@@ -500,6 +500,9 @@
       { t: 0, P: [[90, 95]] }, { t: .5, P: [[150, 95]] }, { t: 1, P: [[90, 95]] }] };
     return T.partner({ kind: "pass" });
   };
+  T.nutmeg = o => ({ v: "top", dur: 4, props: [{ k: "legs", x: 140, y: 85 }], cap: [[0, "1 · Ball durch die Beine"], [.3, "2 · Selbst außen herum"], [.7, "3 · Ball holen"]], frames: [
+    { t: 0, P: [[50, 85]], b: [60, 85] }, { t: .3, P: [[96, 85]], b: [196, 85] }, { t: .5, P: [[140, 58]], b: [196, 85] }, { t: .75, P: [[186, 85]], b: [196, 85] }, { t: .9, P: [[200, 85]], b: [210, 85] }, { t: 1, P: [[50, 85]], b: [60, 85] }],
+    trail: smooth([[96, 85], [140, 58], [186, 85]]) });
   T.dribbleShoot = o => {
     const pts = smooth([[20, 85], [60, 70], [100, 100], [140, 70], [170, 85]]);
     const fr = framesAlong(pts, { ball: true }).map(f => (f.t *= .7, f));
@@ -641,6 +644,131 @@
     fr(1, [104, 130, 0, 0], [130, 128, 0, 0], [124, 72])],
     cap: [[0, "1 · Ball kommt von der Wand"], [.28, "2 · Sohle wie ein Deckel drauf"], [.55, "3 · Innenseite: Pass zurück"]] });
 
+  /* ---------- Tricks-Bereich ---------- */
+  const rotv = (v, a) => { const r = a * Math.PI / 180, c = Math.cos(r), s2 = Math.sin(r); return [v[0] * c - v[1] * s2, v[0] * s2 + v[1] * c]; };
+  F.chop = o => ({ v: "foot", dur: 6, opp: [120, 80], hits: [.56], frames: fadeLoop([
+    fr(0, [104, 164, 0, 0], [132, 156, 0, 0], [126, 140]),
+    fr(.16, [110, 142, 0, .6], [132, 156, 0, 0], [125, 130]),
+    fr(.3, [114, 114, 0, 0], [134, 140, 0, .6], [124, 124], [124, 124, 0]),
+    fr(.46, [114, 114, 0, 0], [140, 126, -80, .4], [124, 124], [124, 120, -10]),
+    fr(.58, [114, 114, -20, 0], [104, 132, -95, .4], [84, 128], [112, 122, -50]),
+    fr(.74, [96, 118, -90, .5], [100, 132, -90, 0], [66, 126], [98, 124, -90]),
+    fr(.9, [80, 118, -90, 0], [84, 132, -90, .5], [52, 124], [82, 124, -90])]),
+    cap: [[0, "1 · Dribbeln"], [.26, "2 · Standbein vor den Ball"], [.42, "3 · Rechts schwingt hinterm Standbein durch"], [.6, "4 · Ball nach links – und weg!"]] });
+  F.elastico = o => ({ v: "foot", dur: 5.5, opp: [120, 80], hits: [.38, .58], frames: fadeLoop([
+    fr(0, [104, 146, 0, 0], [132, 140, 0, 0], [122, 122]),
+    fr(.25, [104, 146, 0, 0], [110, 126, 10, .3], [122, 122]),
+    fr(.38, [104, 146, 0, 0], [122, 124, 20, .3], [134, 120]),
+    fr(.48, [104, 146, 0, 0], [148, 120, -30, .5], [136, 120]),
+    fr(.58, [104, 146, -10, 0], [132, 118, -50, .3], [96, 108], [116, 132, -25]),
+    fr(.75, [96, 128, -40, .5], [112, 116, -45, 0], [80, 98], [104, 122, -42]),
+    fr(.9, [84, 112, -45, 0], [96, 102, -45, .5], [68, 88], [90, 108, -45])]),
+    cap: [[0, "1 · Außenrist schiebt kurz nach rechts"], [.42, "2 · Fuß springt um den Ball herum"], [.54, "3 · Innenseite zieht nach links"], [.7, "Ganz schnell hintereinander – weg!"]] });
+  F.roulette = o => {
+    const steps = [[0, "R", [124, 118]], [-90, "R", [120, 126]], [-180, "L", [116, 128]], [-270, "L", [112, 124]], [-360, "L", [110, 118]]];
+    const list = steps.map((st, i) => {
+      const a = st[0], b = st[2], onR = st[1] === "R";
+      const on = [b[0] + rotv([0, 4], a)[0], b[1] + rotv([0, 4], a)[1], a, .3], off = rotv([onR ? -18 : 18, 12], a);
+      const other = [b[0] + off[0], b[1] + off[1], a, i % 2 ? .4 : 0];
+      return fr(.08 + i * .16, onR ? other : on, onR ? on : other, b, [b[0] + rotv([0, 14], a)[0], b[1] + rotv([0, 14], a)[1], a]);
+    });
+    list.push(fr(.9, [96, 106, -360, .5], [118, 92, -360, 0], [110, 80], [108, 100, -360]));
+    return { v: "foot", dur: 6, opp: [120, 78], frames: fadeLoop(list), cap: [[0, "1 · Rechte Sohle zieht zurück – drehen"], [.36, "2 · Linke Sohle übernimmt"], [.6, "3 · Ganze Drehung, Rücken zum Gegner"], [.84, "4 · Weiter nach vorne"]] };
+  };
+  F.feint = o => ({ v: "foot", dur: 5, opp: [120, 80], hits: [.62], frames: fadeLoop([
+    fr(0, [106, 140, 0, 0], [134, 140, 0, 0], [120, 120]),
+    fr(.3, [86, 134, -15, 0], [126, 142, -5, 0], [120, 120], [102, 134, -15]),
+    fr(.45, [92, 136, -10, .3], [128, 140, 0, 0], [120, 120], [108, 134, -10]),
+    fr(.62, [108, 140, 10, 0], [116, 126, 20, .3], [150, 108], [116, 132, 15]),
+    fr(.8, [130, 122, 25, .5], [144, 116, 25, 0], [162, 98], [136, 120, 25]),
+    fr(.92, [146, 108, 25, 0], [156, 100, 25, .5], [172, 90], [150, 104, 25])]),
+    cap: [[0, "1 · Ball vor dir"], [.15, "2 · Großer Schritt nach links – Körper mit!"], [.5, "3 · Gegner fällt drauf rein …"], [.6, "4 · Außenrist nach rechts – weg!"]] });
+  const cut = side => ({ v: "foot", dur: 4.6, opp: [120, 80], hits: [.45], frames: fadeLoop([
+    fr(0, [106, 164, 0, 0], [132, 154, 0, 0], [126, 136]),
+    fr(.2, [108, 140, 0, .6], [132, 154, 0, 0], [126, 124]),
+    fr(.34, [110, 128, 0, 0], side < 0 ? [138, 124, -60, .4] : [114, 122, 50, .4], [124, 116], [121, 128, 0]),
+    fr(.48, [110, 128, side * 30, 0], side < 0 ? [122, 120, -80, .3] : [128, 118, 80, .3], [side < 0 ? 94 : 154, 114]),
+    fr(.66, side < 0 ? [96, 128, -90, .5] : [138, 128, 90, .5], side < 0 ? [100, 114, -90, 0] : [134, 114, 90, 0], [side < 0 ? 76 : 172, 114]),
+    fr(.88, side < 0 ? [76, 128, -90, 0] : [160, 128, 90, 0], side < 0 ? [82, 114, -90, .5] : [154, 114, 90, .5], [side < 0 ? 56 : 190, 114])]),
+    cap: [[0, "1 · Dribbeln"], [.3, side < 0 ? "2 · Innenseite: scharf nach links" : "2 · Außenseite: scharf nach rechts"], [.6, "3 · Sofort Tempo machen!"]] });
+  F.innencut = o => cut(-1);
+  F.aussencut = o => cut(1);
+  F.pullturn = o => ({ v: "foot", dur: 5, opp: [120, 80], frames: fadeLoop([
+    fr(0, [106, 150, 0, 0], [132, 140, 0, 0], [126, 120]),
+    fr(.2, [108, 128, 0, .5], [130, 120, 0, .3], [128, 114]),
+    fr(.4, [108, 128, 0, 0], [128, 132, 0, .3], [128, 128], [118, 132, 0]),
+    fr(.55, [110, 128, 90, 0], [128, 138, 120, .3], [128, 136], [120, 132, 90]),
+    fr(.68, [114, 130, 180, 0], [130, 140, 180, .3], [126, 146], [122, 134, 180]),
+    fr(.84, [128, 140, 180, .5], [112, 150, 180, 0], [122, 162], [120, 146, 180])]),
+    cap: [[0, "1 · Dribbeln"], [.25, "2 · Sohle drauf, Ball zurückziehen"], [.48, "3 · Dabei umdrehen"], [.75, "4 · In die andere Richtung"]] });
+  F.steponturn = o => ({ v: "foot", dur: 5.5, opp: [120, 80], frames: fadeLoop([
+    fr(0, [106, 150, 0, 0], [132, 140, 0, 0], [124, 122]),
+    fr(.22, [106, 150, 0, 0], [124, 124, 0, .3], [124, 118]),
+    fr(.38, [110, 104, 0, .5], [124, 124, 0, .3], [124, 118], [118, 116, 0]),
+    fr(.52, [114, 104, 180, 0], [124, 124, 180, .3], [124, 118], [118, 112, 180]),
+    fr(.66, [114, 104, 180, 0], [124, 140, 180, .3], [124, 136], [118, 122, 180]),
+    fr(.84, [116, 124, 180, .5], [126, 152, 180, 0], [124, 158], [120, 140, 180])]),
+    cap: [[0, "1 · Auf den Ball steigen"], [.32, "2 · Mit dem anderen Bein vorbei"], [.46, "3 · Umdrehen, Sohle bleibt drauf"], [.62, "4 · Ball zurückrollen und los"]] });
+  F.doublestep = o => ({ v: "foot", dur: 7, opp: [120, 80], hits: [.8], frames: fadeLoop([
+    fr(0, [104, 146, 0, 0], [134, 146, 0, 0], [120, 124]),
+    fr(.14, [104, 146, 0, 0], [116, 120, -10, .8], [120, 124]),
+    fr(.24, [104, 146, 0, 0], [122, 104, 0, 1], [120, 124]),
+    fr(.34, [106, 144, 0, 0], [142, 128, 15, 0], [120, 124], [126, 136, 12]),
+    fr(.46, [124, 120, 10, .8], [142, 128, 15, 0], [120, 124]),
+    fr(.56, [118, 104, 0, 1], [142, 128, 10, 0], [120, 124]),
+    fr(.66, [98, 128, -15, 0], [140, 130, 0, 0], [120, 124], [116, 136, -12]),
+    fr(.8, [100, 130, 10, 0], [130, 120, 25, .3], [152, 110], [118, 130, 15]),
+    fr(.92, [130, 114, 25, .5], [146, 106, 25, 0], [164, 100], [138, 112, 25])]),
+    cap: [[0, "1 · Rechts kreist nach außen"], [.4, "2 · Links kreist nach außen"], [.72, "3 · Rechter Außenrist – weg!"]] });
+  F.matthews = o => ({ v: "foot", dur: 4.6, opp: [120, 80], hits: [.25, .55], frames: fadeLoop([
+    fr(0, [104, 140, 0, 0], [134, 140, 0, 0], [124, 122]),
+    fr(.25, [96, 138, -10, 0], [128, 128, -10, .3], [112, 120], [108, 134, -12]),
+    fr(.4, [94, 136, -10, 0], [116, 128, 10, .3], [112, 120], [106, 134, -12]),
+    fr(.55, [98, 138, 10, 0], [106, 124, 30, .3], [152, 104], [110, 132, 15]),
+    fr(.75, [130, 118, 25, .5], [142, 112, 25, 0], [164, 96], [134, 118, 25]),
+    fr(.9, [148, 104, 25, 0], [156, 96, 25, .5], [174, 88], [150, 102, 25])]),
+    cap: [[0, "1 · Innenseite: kleiner Tipper nach links"], [.32, "2 · Körper zeigt nach links"], [.5, "3 · Außenrist: schnell nach rechts!"]] });
+  F.stopgo = o => ({ v: "foot", dur: 5, opp: [136, 84], hits: [.34, .6], frames: fadeLoop([
+    fr(0, [106, 166, 0, 0], [132, 156, 0, 0], [126, 138]),
+    fr(.2, [108, 146, 0, .6], [132, 156, 0, 0], [126, 124]),
+    fr(.34, [110, 138, 0, 0], [126, 120, 0, .3], [126, 116]),
+    fr(.58, [110, 138, 0, 0], [126, 120, 0, .3], [126, 116]),
+    fr(.66, [110, 138, 0, 0], [128, 130, 0, .3], [126, 96]),
+    fr(.8, [112, 110, 0, .6], [130, 116, 0, 0], [126, 80]),
+    fr(.92, [112, 96, 0, 0], [130, 92, 0, .6], [126, 72])]),
+    cap: [[0, "1 · Dribbeln"], [.3, "2 · Sohle drauf: STOPP!"], [.46, "3 · Gegner bremst auch …"], [.62, "4 · Und plötzlich: Vollgas!"]] });
+  F.fakepass = o => ({ v: "foot", dur: 5.5, hits: [.6], mate: [60, 84], frames: fadeLoop([
+    fr(0, [104, 156, 0, 0], [132, 148, 0, 0], [126, 130]),
+    fr(.18, [108, 132, 0, .6], [132, 148, 0, 0], [126, 120]),
+    fr(.3, [112, 118, -20, 0], [138, 136, -30, .7], [126, 116], [124, 126, -20]),
+    fr(.45, [112, 118, -20, 0], [134, 124, -40, .5], [126, 116], [124, 122, -20]),
+    fr(.6, [112, 118, 0, 0], [118, 128, 20, .3], [140, 96], [118, 120, 10]),
+    fr(.78, [128, 108, 15, .5], [142, 100, 15, 0], [150, 80], [134, 104, 15]),
+    fr(.92, [140, 94, 15, 0], [152, 86, 15, .5], [158, 72], [146, 90, 15])]),
+    cap: [[0, "1 · Dribbeln, Mitspieler links"], [.25, "2 · Pass zum Mitspieler antäuschen"], [.55, "3 · Ball doch mitnehmen – nach vorne!"]] });
+  S.lift = o => ({ v: "side", dur: 2.6, cap: [[0, "1 · Sohle auf den Ball"], [.2, "2 · Zu dir rollen"], [.38, "3 · Fußspitze drunter"], [.5, "4 · Hochlupfen"], [.7, "5 · Mit den Händen fangen"]], frames: [
+    { t: 0, f: [pose(100, { kR: [18, 18], fR: [30, 36] })], b: [130, BY] },
+    { t: .3, f: [pose(100, { kR: [10, 20], fR: [14, 40] })], b: [116, BY] },
+    { t: .42, f: [pose(100, { kR: [10, 24], fR: [12, 48] })], b: [118, BY] },
+    { t: .55, f: [pose(100, { kR: [14, 18], fR: [22, 34] })], b: [118, 96] },
+    { t: .72, f: [pose(100, { hL: [12, -18], hR: [16, -16] })], b: [114, 86] },
+    { t: .9, f: [pose(100, { hL: [12, -18], hR: [16, -16] })], b: [114, 86] },
+    { t: 1, f: [pose(100, { kR: [18, 18], fR: [30, 36] })], b: null }] });
+  S.rainbow = o => ({ v: "side", dur: 3, cap: [[0, "1 · Ball zwischen die Füße"], [.2, "2 · Rechts rollt ihn an die linke Wade"], [.4, "3 · Linke Ferse kickt nach oben"], [.55, "4 · Regenbogen über den Kopf!"]], frames: [
+    { t: 0, f: [pose(90, { kR: [8, 25], fR: [16, 50], kL: [-6, 25], fL: [-14, 50] })], b: [98, BY] },
+    { t: .25, f: [pose(90, { kR: [4, 22], fR: [-2, 44], kL: [-6, 25], fL: [-14, 50] })], b: [76, 130] },
+    { t: .42, f: [pose(92, { kR: [6, 25], fR: [10, 50], kL: [-14, 22], fL: [-30, 26] })], b: [70, 112] },
+    { t: .62, f: [pose(94)], b: [110, 6] },
+    { t: .85, f: [pose(96)], b: [170, BY] },
+    { t: 1, f: [pose(90, { kR: [8, 25], fR: [16, 50], kL: [-6, 25], fL: [-14, 50] })], b: null }] });
+  S.atw = o => ({ v: "side", dur: 2.2, cap: [[0, "1 · Ball hochkicken"], [.25, "2 · Fuß kreist um den Ball"], [.72, "3 · Wieder treffen!"]], frames: [
+    { t: 0, f: [pose(100, { kR: [12, 18], fR: [24, 34] })], b: [124, 128] },
+    { t: .25, f: [pose(100, { kR: [18, 16], fR: [32, 24] })], b: [124, 96] },
+    { t: .4, f: [pose(100, { kR: [20, 10], fR: [34, 8] })], b: [124, 92] },
+    { t: .52, f: [pose(100, { kR: [16, 6], fR: [22, 0] })], b: [124, 96] },
+    { t: .64, f: [pose(100, { kR: [10, 14], fR: [12, 20] })], b: [124, 106] },
+    { t: .8, f: [pose(100, { kR: [12, 18], fR: [22, 32] })], b: [124, 122] },
+    { t: 1, f: [pose(100, { kR: [12, 18], fR: [24, 34] })], b: [124, 128] }] });
   /* ---------- Zuordnung ---------- */
   const MAP = {
     b1: [["F", "soletap"], ["S", "tap"]], b2: [["F", "tiktak"], ["S", "tiktak"]], b3: [["F", "soleroll"], ["S", "roll"]], b4: [["F", "pullpush"], ["S", "drag"]], b5: ["S", "juggle"], b6: [["F", "dance"], ["T", "circle", { center: "ball", r: 18, dur: 2.4 }]],
@@ -680,6 +808,8 @@
     a1: ["S", "seq", { parts: [["jack"], ["jump"], ["run", { kind: "climb" }], ["run"]] }], a2: ["S", "run", { kind: "knee" }], a3: ["S", "run", { kind: "stairs" }], a4: ["S", "jack"],
     a5: ["T", "wander", { dur: 9 }], a6: ["S", "rope"], a7: ["T", "wander", { ball: false, pts: [[40, 50], [200, 50], [200, 120], [40, 120]] }], a8: ["T", "wander", { ball: false, dur: 6 }],
     a9: ["T", "shuttle", { xs: [40, 200, 40, 200, 40], label: "15 Schritte", dur: 5 }], a10: ["T", "wander", { dur: 9 }],
+    x1: [["F", "chop"]], x2: [["F", "elastico"]], x3: [["F", "roulette"]], x4: [["F", "feint"]], x5: [["F", "innencut"]], x6: [["F", "aussencut"]], x7: [["F", "pullturn"]], x8: [["F", "steponturn"]],
+    x9: [["F", "doublestep"]], x10: [["F", "matthews"]], x11: [["F", "stopgo"]], x12: [["F", "fakepass"]], x13: ["S", "lift"], x14: ["T", "nutmeg"], x15: ["S", "rainbow"], x16: ["S", "atw"],
     T1: ["T", "straight", { label: "10 m" }], T2: ["T", "shuttle", { xs: [40, 200, 40, 200, 40], lines: 1, label: "5 m" }], T3: ["S", "jump", { kind: "long" }],
     T4: ["T", "slalom", { n: 6, gap: 28, label: "1 m" }], T5: ["T", "straight", { ball: 1, turn: 1, label: "10 m" }], T6: ["S", "juggle"], T7: [["F", "soletap"], ["S", "tap"]],
     T8: ["S", "wallpass", { dist: "2 m" }], T9: ["S", "shoot", { target: "korb", props: [{ k: "dist2", x1: 80, x2: 200, txt: "4 m" }] }], T10: ["S", "balance", { hips: 1 }], T11: ["S", "rope"],
@@ -731,6 +861,7 @@
     else if (k === "goalV") { const d = pr.flip ? -1 : 1; mk(g, "path", { d: `M${x + 10 * d} ${y - 24}H${x}V${y + 24}H${x + 10 * d}`, fill: "none", stroke: C.goal, "stroke-width": 3 }); }
     else if (k === "dash") mk(g, "path", { d: `M20 ${y}H220`, stroke: C.line, "stroke-width": 1.5, "stroke-dasharray": "4 5" });
     else if (k === "label") { const t = mk(g, "text", { x, y, "text-anchor": "middle", "font-size": 14, "font-weight": 900, fill: C.ink }); t.textContent = pr.txt; }
+    else if (k === "legs") { mk(g, "circle", { cx: x, cy: y, r: 9, fill: C.red, stroke: C.ink, "stroke-width": 2 }); mk(g, "ellipse", { cx: x, cy: y - 14, rx: 3, ry: 4.5, fill: C.ink }); mk(g, "ellipse", { cx: x, cy: y + 14, rx: 3, ry: 4.5, fill: C.ink }); }
     else if (k === "dim") { mk(g, "path", { d: `M${pr.x1} ${pr.y1}H${pr.x2}M${pr.x1} ${pr.y1 - 4}v8M${pr.x2} ${pr.y1 - 4}v8`, stroke: C.line, "stroke-width": 1.5 }); const t = mk(g, "text", { x: (pr.x1 + pr.x2) / 2, y: pr.y1 + 14, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: C.ink }); t.textContent = pr.txt; }
   }
   function rot(px, py, cx, cy, a) { if (!a) return [px, py]; const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [cx + (px - cx) * c - (py - cy) * s, cy + (px - cx) * s + (py - cy) * c]; }
@@ -808,6 +939,7 @@
       if (spec.wall) mk(svg, "rect", { x: 20, y: 16, width: 200, height: 9, rx: 2, fill: C.wall });
       const zoom = mk(svg, "g", { transform: "translate(120 96) scale(1.6) translate(-118 -118)" });
       if (spec.opp) { mk(zoom, "circle", { cx: spec.opp[0], cy: spec.opp[1], r: 8, fill: C.red, stroke: C.ink, "stroke-width": 1.5 }); const t = mk(zoom, "text", { x: spec.opp[0] + 14, y: spec.opp[1] + 3, "font-size": 8, "font-weight": 800, fill: C.ink }); t.textContent = "Gegner"; }
+      if (spec.mate) { mk(zoom, "circle", { cx: spec.mate[0], cy: spec.mate[1], r: 8, fill: "#9fb8a8", stroke: C.ink, "stroke-width": 1.5 }); const t2 = mk(zoom, "text", { x: spec.mate[0] - 6, y: spec.mate[1] + 18, "font-size": 7, "font-weight": 800, fill: C.ink }); t2.textContent = "Mitspieler"; }
       if (spec.cupAt) mk(zoom, "circle", { cx: spec.cupAt[0], cy: spec.cupAt[1], r: 5, fill: C.cup });
       if (spec.look) mk(zoom, "circle", { cx: 120, cy: 78, r: 4, fill: C.red });
       const tr = []; for (let i = 0; i <= 120; i++) { const u = i / 120, q = interp(spec, u); if ((q.o == null ? 1 : q.o) > .5 && q.B) tr.push(q.B); }

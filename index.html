@@ -115,6 +115,7 @@ star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 
 stat:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
 kopf:'<circle cx="9" cy="15" r="6"/><circle cx="18" cy="5" r="3"/><path d="M13 10l2.5-2.5"/>',
 aus:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/><path d="M5 12h4l1.5-3 2.5 6 1.5-3H19"/>',
+trick:'<path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3L3.5 11l6.3-2.2z"/><path d="M19 3v4M17 5h4"/>',
 test:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4M12 2v3"/>',cup:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H3.5a3.5 3.5 0 003.5 4M17 6h3.5a3.5 3.5 0 01-3.5 4M12 14v4M8 21h8M9.5 18h5"/>'};
 const CATS=[
 {id:"ball",n:"Ballbehandlung",d:"Der Ball klebt am Fuß",col:"#ffd60a"},
@@ -126,7 +127,8 @@ const CATS=[
 {id:"koord",n:"Koordination",d:"Flinke Füße, gutes Gleichgewicht",col:"#ff7eb6"},
 {id:"tw",n:"Torwart",d:"Fangen wie eine Katze",col:"#4cc9f0"},
 {id:"kopf",n:"Kopfball",d:"Mit Luftballon und weichem Ball",col:"#f1f1f1"},
-{id:"aus",n:"Ausdauer",d:"Puste für das ganze Spiel",col:"#2ec4b6"}];
+{id:"aus",n:"Ausdauer",d:"Puste für das ganze Spiel",col:"#2ec4b6"},
+{id:"trick",n:"Tricks",d:"Gegner austricksen wie die Profis",col:"#ffb4a2"}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 /* t: zeit | zaehl | wdh | stopp | treffer | rekord | reaktion ;  w: in = drinnen ok, out = nur draußen */
 const EX=[
@@ -305,7 +307,23 @@ const EX=[
 ["a7","aus","Garten-Runden","out",1,"zeit",300,"",["Garten oder Wiese"],["Lauf 5 Minuten locker im Kreis.","So schnell, dass du noch reden kannst."],"Das ist dein Ausdauer-Motor."],
 ["a8","aus","Fahrtspiel","out",2,"zeit",300,"",["Wiese"],["Lauf 5 Minuten.","Wechsel ab: gehen, locker laufen, kurz sprinten.","Du entscheidest, wann!"],"So läuft es im echten Spiel auch."],
 ["a9","aus","Pendel-Serie","out",3,"zeit",240,"",["2 Hütchen"],["Leg 2 Hütchen 15 Schritte auseinander.","Lauf hin und her: 30 Sekunden schnell, 30 Sekunden gehen.","4 Minuten lang."],"Bei der Wende die Hand ans Hütchen."],
-["a10","aus","Ausdauer-Dribbling","out",2,"zeit",300,"",["Ball","Wiese"],["Dribbel 5 Minuten über die Wiese.","Kurven, Wenden, Tempowechsel.","Nicht stehen bleiben!"],"Kopf hoch – wo ist Platz?"]
+["a10","aus","Ausdauer-Dribbling","out",2,"zeit",300,"",["Ball","Wiese"],["Dribbel 5 Minuten über die Wiese.","Kurven, Wenden, Tempowechsel.","Nicht stehen bleiben!"],"Kopf hoch – wo ist Platz?"],
+["x1","trick","Chop hinterm Standbein","in",3,"wdh",10,"",["Ball"],["Dribbel langsam los.","Stell den linken Fuß vor den Ball.","Schwing den rechten Fuß hinter dem linken Bein durch und schieb den Ball mit der Innenseite nach links.","Sofort in die neue Richtung starten."],"Der Ball bleibt flach und nah – nicht wegschießen."],
+["x2","trick","Elastico","in",3,"wdh",10,"",["Ball"],["Ball steht vor deinem rechten Fuß.","Mit dem Außenrist kurz nach rechts schieben.","Sofort um den Ball herum und mit der Innenseite nach links ziehen.","Beides in einer einzigen schnellen Bewegung!"],"Erst ganz langsam üben, dann schneller werden."],
+["x3","trick","Roulette","in",3,"wdh",8,"",["Ball"],["Rechte Sohle auf den Ball, zurückziehen und dabei drehen.","Jetzt übernimmt die linke Sohle und zieht weiter.","Eine ganze Drehung – der Rücken schützt den Ball.","Am Ende nach vorne weiterdribbeln."],"Bleib auf den Fußballen, dann drehst du dich leicht."],
+["x4","trick","Körpertäuschung","in",1,"wdh",10,"",["Ball"],["Ball liegt vor dir.","Mach einen großen Schritt nach links, der ganze Körper geht mit.","Dann mit dem rechten Außenrist schnell nach rechts weg."],"Je echter die Täuschung, desto mehr fällt der Gegner drauf rein."],
+["x5","trick","Innen-Haken","in",1,"wdh",10,"",["Ball","1 Becher als Gegner"],["Dribbel auf den Becher zu.","Kurz davor: mit der Innenseite scharf zur Seite.","Sofort Tempo machen."],"Kurz vor dem Haken etwas langsamer werden."],
+["x6","trick","Außen-Haken","in",1,"wdh",10,"",["Ball","1 Becher als Gegner"],["Dribbel auf den Becher zu.","Kurz davor: mit dem Außenrist scharf zur Seite.","Sofort Tempo machen."],"Fußspitze nach unten und innen drehen."],
+["x7","trick","Zieh-Wende","in",1,"wdh",10,"",["Ball"],["Dribbel nach vorne.","Sohle auf den Ball und zurückziehen.","Dabei umdrehen und in die andere Richtung dribbeln."],"Beim Zurückziehen den Oberkörper schon mitdrehen."],
+["x8","trick","Sohlen-Wende","in",2,"wdh",10,"",["Ball"],["Steig mit der Sohle auf den Ball.","Mach mit dem anderen Bein einen Schritt am Ball vorbei.","Dreh dich um, die Sohle bleibt drauf.","Roll den Ball zurück und dribbel los."],"Langsam anfangen, die Sohle darf nicht abrutschen."],
+["x9","trick","Doppel-Übersteiger","in",2,"wdh",8,"",["Ball"],["Rechter Fuß kreist vor dem Ball nach außen.","Dann kreist der linke Fuß nach außen.","Zum Schluss mit dem rechten Außenrist weg."],"Mit den Hüften mitwackeln – das macht die Täuschung echt."],
+["x10","trick","Matthews-Trick","in",2,"wdh",10,"",["Ball"],["Mit der rechten Innenseite einen kleinen Tipper nach links.","Körper lehnt sich nach links.","Dann blitzschnell mit dem Außenrist nach rechts."],"Der erste Tipper ist klein, der zweite lang und schnell."],
+["x11","trick","Stop-and-Go","in",1,"wdh",10,"",["Ball"],["Dribbel zügig nach vorne.","Sohle drauf: Stopp!","Kurz warten …","… und plötzlich mit Vollgas weiter."],"Die Pause macht den Gegner langsam."],
+["x12","trick","Pass antäuschen","in",2,"wdh",10,"",["Ball","Mitspieler oder Becher"],["Dribbel, dein Mitspieler steht neben dir.","Hol aus, als würdest du zu ihm passen.","Nicht passen! Nimm den Ball nach vorne mit."],"Schau zum Mitspieler, dann glaubt der Gegner es."],
+["x13","trick","Ball-Aufheber","in",2,"treffer",10,"Fänge",["Ball"],["Sohle auf den Ball und zu dir rollen.","Schieb die Fußspitze unter den Ball.","Lupf ihn hoch und fang ihn mit den Händen."],"Der Ball rollt direkt auf deine Fußspitze."],
+["x14","trick","Tunnel","in",1,"treffer",10,"Tunnel",["Ball","Mitspieler mit breiten Beinen"],["Dein Mitspieler steht breitbeinig.","Spiel den Ball durch seine Beine.","Lauf außen herum und hol dir den Ball."],"Flach spielen, nicht zu fest."],
+["x15","trick","Regenbogen","out",3,"treffer",10,"Versuche",["Softball","Wiese"],["Ball zwischen die Füße.","Mit dem rechten Fuß an die linke Wade rollen.","Mit der linken Ferse nach oben kicken.","Der Ball fliegt im Bogen über deinen Kopf."],"Ein Profi-Trick – lieber oft probieren als aufgeben."],
+["x16","trick","Around the World","in",3,"rekord",0,"Runden",["Softball"],["Kick den Ball leicht hoch.","Kreis mit dem Fuß einmal um den Ball herum.","Bevor er runterfällt: wieder treffen!"],"Erst mit einem Aufspringer dazwischen üben."]
 ].map(a=>({id:a[0],c:a[1],n:a[2],w:a[3],l:a[4],t:a[5],a:a[6],u:a[7],eq:a[8],st:a[9],tip:a[10]}));
 const EXI=Object.fromEntries(EX.map(e=>[e.id,e]));
 /* Monatstests: immer gleicher Aufbau, damit Ergebnisse vergleichbar bleiben. m: stopp | zaehl | mess | treffer ; dir 1 = mehr ist besser, -1 = weniger ist besser */
@@ -349,7 +367,7 @@ const SCHEMA=2;
 /* Migration: ältere Datenstände werden hier auf den aktuellen Aufbau gebracht. Nie Felder löschen, nur ergänzen. */
 function migrate(d){d.schema=d.schema||1;d.players=d.players||[];d.players.forEach(p=>{p.xp=p.xp||{};p.log=p.log||[];p.best=p.best||{};p.badges=p.badges||[];p.tests=p.tests||{};p.misDone=p.misDone||0});if(d.season==null)d.season="auto";if(d.sound==null)d.sound=true;d.schema=SCHEMA;return d}
 migrate(S);
-const APP_VERSION="1.2.0";
+const APP_VERSION="1.3.0";
 let PERSIST=null;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen – bitte eine Sicherung herunterladen!")}
  if(PERSIST===null&&navigator.storage&&navigator.storage.persist){PERSIST=false;navigator.storage.persist().then(v=>{PERSIST=v}).catch(()=>{})}}
@@ -390,6 +408,8 @@ const BADGES=[
 ["kopf","Kopfball-Ungeheuer","10 Kopfball-Trainings",p=>p.log.filter(l=>l.c==="kopf").length>=10],
 ["aus","Dauerläufer","10 Ausdauer-Trainings",p=>p.log.filter(l=>l.c==="aus").length>=10],
 ["t250","Trainingslegende","250 Trainings",p=>p.log.length>=250],
+["trick","Trickkünstler","10 Trick-Trainings",p=>p.log.filter(l=>l.c==="trick").length>=10],
+["trickall","Trickmeister","Jeden Trick einmal geschafft",p=>EX.filter(e=>e.c==="trick").every(e=>p.log.some(l=>l.e===e.id))],
 ["s30","Eiserner Wille","30 Tage hintereinander",p=>streak(p)>=30],
 ["test1","Testpilot","Ersten Monatstest gemacht (6 Tests)",p=>Object.values(p.tests||{}).some(m=>Object.keys(m).length>=6)],
 ["test3","Messprofi","In 3 Monaten getestet",p=>Object.keys(p.tests||{}).length>=3],
@@ -411,7 +431,7 @@ let V={s:"home"};try{const v=JSON.parse(sessionStorage.getItem("fbt-view"));if(v
 let R=null,TM=null;
 const jersey=p=>'<svg class="jer" viewBox="0 0 100 100"><path d="M30 12L42 7Q50 16 58 7L70 12 92 30 80 44 72 37V93H28V37L20 44 8 30Z" fill="'+esc(p.col)+'" stroke="rgba(0,0,0,.35)" stroke-width="2"/><text x="50" y="72" text-anchor="middle" font-family="Bungee" font-size="30" fill="'+(["#ffffff","#facc15"].includes(p.col)?"#111":"#fff")+'">'+esc(p.num)+'</text></svg>';
 function testsOpen(p){const m=(p.tests||{})[monKey()]||{},av=tAvail();return av.filter(t=>m[t.id]==null).length}
-function card(p,act){const ab=["BAL","DRI","PAS","SCH","ZIE","TEM","KOO","TOR","KOP","AUS"];
+function card(p,act){const ab=["BAL","DRI","PAS","SCH","ZIE","TEM","KOO","TOR","KOP","AUS","TRI"];
  return '<'+(act?'button data-a="pick" data-id="'+p.id+'"':'div')+' class="pc t'+tier(p)+' pop">'+(act&&testsOpen(p)?'<span class="due">Test fällig!</span>':"")+'<div class="rt">'+rating(p)+'</div><div class="rk">'+RANKS[rankI(p)][1]+'</div>'+jersey(p)+'<div class="nm">'+esc(p.name)+'</div><div class="st">'+CATS.map((c,i)=>'<span><b>'+catRt(p.xp[c.id])+'</b>'+ab[i]+'</span>').join("")+'</div></'+(act?'button':'div')+'>'}
 const backBtn=(a,l)=>'<button data-a="'+a+'" aria-label="Zurück">'+svg(IC.back)+' '+(l||"Zurück")+'</button>';
 const seasonChip=()=>season()==="winter"?'<span class="chip">'+svg(IC.snow)+' Winter: nur drinnen</span>':'<span class="chip">'+svg(IC.sun)+' Sommer: drinnen und draußen</span>';

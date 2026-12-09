@@ -1,6 +1,6 @@
 # Fußball-Akademie
 
-Trainings-App für Kinder, die zuhause besser Fußball spielen wollen: 176 Übungen in 10 Bereichen,
+Trainings-App für Kinder, die zuhause besser Fußball spielen wollen: 192 Übungen in 11 Bereichen,
 Winter- und Sommer-Modus, XP, Level, Abzeichen und ein Monatstest mit immer gleichem Aufbau.
 
 Die App ist eine einzelne Webseite ohne Server und ohne Konto. Sie läuft über GitHub Pages,

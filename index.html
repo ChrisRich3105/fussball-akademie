@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05301a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Akademie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Fußball-Akademie</title>
+<meta name="description" content="Eine Trainingsplattform für Kinder, die zuhause besser Fußball spielen wollen. Kinder wählen ihre Spielerkarte, einen Trainingsbereich wie Schusskraft, Dribbling oder Schnellkraft und trainieren mit Timer, Zähler und Vorlesefunktion. Fortschritt mit XP, Levels, Abzeichen, Rekorden und Tagesmission, im Look eines Flutlichtstadions mit Sammelkarten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE: laut, stolz, kindersicher – ein Stadion, das jubelt, wenn man trainiert
+   IDEA: Flutlichtstadion mit Anzeigetafel und sammelbaren Spielerkarten
+   PICTURE: die eigene goldene Spielerkarte mit Trikot und Wertung, gemähter Rasen mit Kreidelinien
+   COLOUR+TYPE: Rasengrün dominant, Kreideweiß, Signalgelb als Akzent; Bungee für Tafel-Zahlen, Nunito für Text
+   LAYOUT: eine Spalte, große Daumen-Knöpfe, Raster der Trainingsbereiche, Vollbild-Timer */
+:root{color-scheme:dark;--bg:#0a4d27;--deep:#05301a;--ink:#f4f8f2;--mute:#bfe0c9;--yel:#ffd60a;--red:#ff5a4e;--card:rgba(0,0,0,.28);--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--deep)}
+body{margin:0;color:var(--ink);font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:radial-gradient(120% 60% at 50% -10%,rgba(255,255,220,.22),transparent 60%),repeating-linear-gradient(90deg,#0b5a2d 0 80px,#09502a 80px 160px);background-attachment:fixed}
+h1,h2,h3,.disp{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,48px)}h2{font-size:clamp(22px,4vw,30px)}h3{font-size:19px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:10px 18px;font-weight:900;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);transition:transform .12s}
+button:active{transform:scale(.96)}button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.big{background:var(--yel);color:#1b1400;box-shadow:0 6px 0 #b08e00;font-size:20px;padding:14px 26px;min-height:60px}
+.wrap{max-width:1100px;margin:0 auto;padding:max(clamp(16px,3vw,32px),env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) max(80px,env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+.upd{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:flex;gap:10px;align-items:center;background:#0b4a26;padding:10px 12px 10px 18px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 2px var(--yel);font-weight:900;width:max-content;max-width:calc(100% - 24px)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:800;white-space:nowrap}
+.ic{width:28px;height:28px;flex:none}
+.muted{color:var(--mute)}.small{font-size:14px}
+.panel{background:var(--card);border-radius:22px;padding:clamp(14px,2.5vw,24px);box-shadow:inset 0 0 0 2px var(--line)}
+.bar{height:12px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden}.bar i{display:block;height:100%;background:var(--yel);border-radius:9px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Spielerkarte */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.pc{position:relative;aspect-ratio:3/4.1;border-radius:26px 26px 40px 40px;padding:18px;color:#2a1d00;text-align:left;background:linear-gradient(160deg,#fff3a6,#ffd60a 38%,#c99a00 80%,#ffe680);box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.5);display:flex;flex-direction:column;overflow:hidden}
+.pc.t0{background:linear-gradient(160deg,#f3d1b0,#c98a52 45%,#8a5426 85%)}.pc.t1{background:linear-gradient(160deg,#ffffff,#cfd6dc 45%,#8d98a3 85%)}.pc.t3{background:linear-gradient(160deg,#9ff7ff,#2ad1e6 30%,#6b3cff 75%,#ff4fd8);color:#fff}
+.pc::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);animation:shine 4s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.pc .rt{font-family:Bungee;font-size:52px;line-height:1}.pc .rk{font-size:13px;font-weight:900;text-transform:none}
+.pc svg.jer{position:absolute;right:10px;top:16px;width:52%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.pc .nm{margin-top:auto;font-family:Bungee;font-size:26px;text-align:center;border-top:2px solid rgba(0,0,0,.2);padding-top:8px}
+.pc .st{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;font-weight:900;font-size:13px;line-height:1.35;margin-top:6px}.pc .st b{font-family:Bungee;font-weight:400;margin-right:4px}
+/* Bereiche */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;border-radius:22px;min-height:150px}
+.tile .hd{display:flex;gap:10px;align-items:center}.tile .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#1b1400;flex:none}
+.tile h3{font-size:18px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;padding:14px 16px;width:100%}
+.dots{letter-spacing:2px;color:var(--yel);font-size:15px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;font-size:19px;font-weight:800}
+.steps li::before{content:counter(s);font-family:Bungee;font-size:24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--deep)}
+.tip{border-left:6px solid var(--yel);padding:10px 14px;background:rgba(255,214,10,.12);border-radius:0 14px 14px 0;font-weight:800}
+/* Timer */
+.stage{min-height:calc(100vh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.ring{width:min(78vw,340px);aspect-ratio:1;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:Bungee;font-size:clamp(56px,17vw,110px)}
+.tap{width:min(70vw,300px);aspect-ratio:1;border-radius:50%;font-family:Bungee;font-weight:400;font-size:clamp(48px,14vw,90px);background:var(--yel);color:#1b1400;box-shadow:0 12px 0 #b08e00}
+.flash{animation:fl .9s}@keyframes fl{0%{background:#fff;color:#000}100%{background:transparent}}
+.step{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.step b{font-family:Bungee;font-weight:400;font-size:64px;min-width:2.2ch}
+.stars button{font-size:40px;min-width:72px;color:#ffffff55}.stars button.on{color:var(--yel)}
+.shots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.shots i{width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px var(--line)}.shots i.h{background:var(--yel)}.shots i.m{background:var(--red)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.bd{text-align:center;padding:12px 8px;border-radius:18px;background:var(--card);font-size:14px;font-weight:800}.bd svg{width:56px;height:56px;display:block;margin:0 auto 6px}.bd.off{opacity:.35;filter:grayscale(1)}
+.cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}.cal i{aspect-ratio:1;border-radius:6px;background:rgba(0,0,0,.3);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900}.cal i.on{background:var(--yel);color:#1b1400}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px;z-index:20}.modal .panel{background:#0b4a26;max-width:480px;width:100%}
+input,select{background:rgba(0,0,0,.3);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;font-size:17px;width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.sw{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}.sw.on{outline:4px solid #fff}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap;font-weight:900}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.due{position:absolute;right:10px;top:10px;z-index:2;background:var(--red);color:#fff;font-family:Bungee;font-size:13px;padding:6px 10px;border-radius:99px;box-shadow:0 4px 0 #a32b22;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.cols .pc{max-width:300px;margin:0 auto;width:100%}}
+</style>
+</head>
+<body>
+<div id="app"><div class="stage"><h1>Anpfiff …</h1></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svg=(p,c)=>'<svg class="'+(c||"ic")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const IC={
+ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.8-1.5 4.6h-5L8 10.3z"/><path d="M12 3v4.5M16 10.3l4.3-1.4M14.5 14.9l2.7 3.8M9.5 14.9l-2.7 3.8M8 10.3L3.7 8.9"/>',
+drib:'<path d="M3 19l4-7 4 7 4-7 4 7"/><circle cx="19" cy="5.5" r="2.5"/>',
+pass:'<circle cx="4.5" cy="12" r="2.5"/><circle cx="19.5" cy="12" r="2.5"/><path d="M8 12h8M13 8.5l3.5 3.5-3.5 3.5"/>',
+kraft:'<circle cx="7" cy="17" r="4"/><path d="M12 12l8-8M14 4h6v6M10.5 9.5l2-2M14.5 13.5l2-2"/>',
+ziel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+speed:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+koord:'<path d="M7 2v20M17 2v20M7 6h10M7 10.5h10M7 15h10M7 19.5h10"/>',
+tw:'<path d="M2 21V5h20v16"/><path d="M2 9h20M2 13h20M2 17h20M7 5v16M12 5v16M17 5v16" stroke-width="1" opacity=".6"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',speak:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>',
+fire:'<path d="M12 22c4.4 0 7-2.8 7-6.6 0-4-3.2-6.4-4.2-10.4-2.3 1.6-3.3 4-3.3 6-1.3-.9-2-2.4-2.2-3.8C7.4 9 5 11.7 5 15.4 5 19.2 7.6 22 12 22z"/>',
+home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
+stat:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+kopf:'<circle cx="9" cy="15" r="6"/><circle cx="18" cy="5" r="3"/><path d="M13 10l2.5-2.5"/>',
+aus:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/><path d="M5 12h4l1.5-3 2.5 6 1.5-3H19"/>',
+test:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4M12 2v3"/>',cup:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H3.5a3.5 3.5 0 003.5 4M17 6h3.5a3.5 3.5 0 01-3.5 4M12 14v4M8 21h8M9.5 18h5"/>'};
+const CATS=[
+{id:"ball",n:"Ballbehandlung",d:"Der Ball klebt am Fuß",col:"#ffd60a"},
+{id:"drib",n:"Dribbling",d:"Gegner schwindelig spielen",col:"#ff9f1c"},
+{id:"pass",n:"Passen",d:"Genau zum Mitspieler",col:"#7bdff2"},
+{id:"kraft",n:"Schusskraft",d:"Bumm! Der Hammer-Schuss",col:"#ff5a4e"},
+{id:"ziel",n:"Zielschuss",d:"Treffen, wo du willst",col:"#c77dff"},
+{id:"speed",n:"Schnellkraft",d:"Blitzschnell lossprinten",col:"#9ef01a"},
+{id:"koord",n:"Koordination",d:"Flinke Füße, gutes Gleichgewicht",col:"#ff7eb6"},
+{id:"tw",n:"Torwart",d:"Fangen wie eine Katze",col:"#4cc9f0"},
+{id:"kopf",n:"Kopfball",d:"Mit Luftballon und weichem Ball",col:"#f1f1f1"},
+{id:"aus",n:"Ausdauer",d:"Puste für das ganze Spiel",col:"#2ec4b6"}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+/* t: zeit | zaehl | wdh | stopp | treffer | rekord | reaktion ;  w: in = drinnen ok, out = nur draußen */
+const EX=[
+["b1","ball","Sohlen-Tippen","in",1,"zaehl",30,"Tipper",["Ball","Softball drinnen"],["Leg den Ball vor dich.","Tippe mit der linken Sohle oben auf den Ball.","Dann rechts. Immer abwechseln, ganz schnell!","Der Ball bleibt liegen. Zähl jeden Tipper."],"Hüpf auf den Zehenspitzen, nicht auf den Fersen."],
+["b2","ball","Tik-Tak","in",1,"zaehl",30,"Kontakte",["Ball"],["Stell dich breitbeinig hin, Ball zwischen die Füße.","Spiel den Ball mit der Innenseite von links nach rechts.","Und zurück: Tik – Tak – Tik – Tak.","Zähl jeden Kontakt."],"Schau ab und zu hoch, als ob ein Gegner kommt."],
+["b3","ball","Sohlen-Roller","in",1,"zeit",40,"",["Ball"],["Stell eine Sohle oben auf den Ball.","Roll den Ball zur Seite und wieder zurück.","Nach 20 Sekunden den Fuß wechseln."],"Nur ganz leicht drücken – der Ball soll rollen, nicht wegflitzen."],
+["b4","ball","Zieh-Zurück","in",2,"wdh",12,"",["Ball"],["Sohle auf den Ball.","Zieh den Ball zu dir zurück.","Mit der Innenseite desselben Fußes wieder nach vorne tippen.","Jedes Mal zählt als eins. Fuß abwechseln."],"So drehen Profis sich weg, wenn ein Gegner kommt."],
+["b5","ball","Jonglier-Rekord","in",2,"rekord",0,"Kontakte",["Softball drinnen","Ball draußen"],["Lass den Ball aus den Händen auf deinen Fuß fallen.","Kick ihn mit den Schnürsenkeln leicht hoch und fang ihn.","Klappt das? Dann zweimal kicken, dann dreimal …","Wie oft schaffst du es, ohne dass er den Boden berührt?"],"Zehen nach unten zeigen lassen. Ganz sanft kicken."],
+["b6","ball","Ball-Tanz","in",3,"zeit",40,"",["Ball"],["Stell einen Fuß oben auf den Ball.","Hüpf mit dem anderen Bein in kleinen Hüpfern einmal um den Ball herum.","Der Fuß bleibt auf dem Ball!","Dann andersrum und Fuß wechseln."],"Langsam anfangen. Schnell wird es von allein."],
+["d1","drib","Becher-Slalom","in",1,"stopp",0,"s",["Ball","5 Plastikbecher"],["Stell 5 Becher in eine Reihe, einen großen Schritt auseinander.","Dribbel im Slalom durch alle Becher.","Am Ende umdrehen und zurück.","Wie schnell bist du? Umgefallene Becher = 1 Sekunde dazu."],"Kleine Schritte, Ball ganz nah am Fuß."],
+["d2","drib","Ampel-Spiel","in",1,"zeit",60,"",["Ball","Mitspieler (Mama, Papa, Bruder)"],["Dein Mitspieler ruft Farben.","GRÜN: Dribbeln! GELB: Ganz langsam. ROT: Sohle drauf, Stopp!","Wer bei Rot nicht sofort stoppt, macht 3 Hampelmänner."],"Lieber langsam und sicher als schnell und weg."],
+["d3","drib","Achter-Bahn","in",2,"zaehl",45,"Runden",["Ball","2 Becher"],["Stell 2 Becher, zwei Schritte auseinander.","Dribbel eine Acht um die beiden Becher.","Zähl, wie viele Achten du schaffst."],"Innen- und Außenseite benutzen – nicht nur einen Fuß!"],
+["d4","drib","Übersteiger","in",2,"wdh",10,"",["Ball"],["Ball steht vor dir.","Kreis mit dem rechten Fuß über den Ball, ohne ihn zu berühren.","Nimm den Ball dann mit dem linken Außenrist zur Seite mit.","Dann andersrum. Jeder Trick zählt eins."],"Erst in Zeitlupe, dann im Turbo."],
+["d5","drib","Garten-Parcours","out",2,"stopp",0,"s",["Ball","6 Hütchen oder Schuhe"],["Verteil 6 Hütchen kreuz und quer im Garten.","Dribbel um jedes Hütchen einmal herum.","Zurück zum Start – Zeit stoppen!"],"Kopf hoch! Schau zum nächsten Hütchen, nicht nur auf den Ball."],
+["d6","drib","Turbo-Dribbling","out",3,"stopp",0,"s",["Ball","1 Hütchen"],["Stell ein Hütchen 15 große Schritte weit weg.","Dribbel so schnell du kannst hin.","Einmal ums Hütchen und zurück."],"Bei hohem Tempo den Ball etwas weiter vorlegen."],
+["p1","pass","Wand-Pässe","in",1,"zaehl",30,"Pässe",["Softball","Wand (Eltern fragen!)"],["Stell dich 2 Schritte vor die Wand.","Pass mit der Innenseite gegen die Wand.","Der Ball kommt zurück – gleich wieder passen.","Zähl alle Pässe."],"Standfuß neben den Ball, Fußspitze vom Passfuß nach oben."],
+["p2","pass","Becher-Tor","in",1,"treffer",10,"Treffer",["Ball","2 Becher"],["Bau mit 2 Bechern ein Mini-Tor, einen Fuß breit.","Geh 3 Schritte weg.","Pass den Ball durchs Tor. 10 Versuche!"],"Schau aufs Tor, dann auf den Ball, dann passen."],
+["p3","pass","Stopp und Pass","in",2,"zaehl",45,"Pässe",["Softball","Wand"],["Pass gegen die Wand.","Stopp den Ball mit der Sohle, bevor du weiterspielst.","Dann der nächste Pass. Zähl nur Pässe mit sauberem Stopp."],"Die Sohle wie einen Deckel auf den Ball legen."],
+["p4","pass","Schwacher Fuß","in",2,"treffer",10,"Treffer",["Softball","Klebeband","Wand"],["Kleb ein Kreuz aus Klebeband an die Wand (Eltern fragen).","Pass nur mit deinem schwächeren Fuß.","Wie oft triffst du das Kreuz in 10 Versuchen?"],"Die Besten können mit beiden Füßen spielen."],
+["p5","pass","Doppelpass-Lauf","out",2,"zaehl",60,"Doppelpässe",["Ball","Mitspieler"],["Lauf neben deinem Mitspieler her.","Pass zu ihm, er passt sofort zurück.","Weiterlaufen und wieder passen. Zähl alle Doppelpässe."],"Immer in den Lauf vor den Mitspieler passen."],
+["p6","pass","Langer Ball","out",3,"treffer",10,"Treffer",["Ball","4 Hütchen"],["Leg 15 Schritte weit weg ein Quadrat aus 4 Hütchen.","Spiel den Ball mit dem Spann hoch hinein.","Wie oft landet er im Quadrat?"],"Leicht unter den Ball treffen, dann fliegt er höher."],
+["k1","kraft","Zeitlupen-Schuss","in",1,"wdh",10,"",["Ball"],["Ball ruhig vor dich legen.","Ganz langsam: Anlauf, Standfuß neben den Ball, Bein weit nach hinten.","Treffen mit den Schnürsenkeln – in Zeitlupe, nur antippen!","5 mal rechts, 5 mal links."],"Wer langsam richtig schießt, schießt schnell richtig stark."],
+["k2","kraft","Kissen-Kanone","in",1,"treffer",10,"Treffer",["Softball oder Sockenball","Kissen","Platz freiräumen"],["Lehn ein Kissen an die Wand oder ans Sofa.","Geh 3 Schritte weg.","Schieß mit Vollspann richtig fest aufs Kissen!","Zähl die Treffer."],"Knie über den Ball, dann bleibt der Schuss flach."],
+["k3","kraft","Raketen-Start","in",1,"wdh",10,"",["nichts"],["Füße schulterbreit hinstellen.","Tief in die Knie gehen, Po nach hinten, wie auf einen Stuhl.","Dann hochspringen wie eine Rakete!","Leise landen."],"Starke Beine = starker Schuss."],
+["k4","kraft","Pendel-Flamingo","in",2,"wdh",16,"",["nichts"],["Steh auf einem Bein.","Schwing das andere Bein weit nach hinten und kräftig nach vorne, wie beim Schuss.","Nicht umfallen! 8 mal pro Bein."],"Arme zur Seite strecken wie ein Flugzeug."],
+["k5","kraft","Anlauf-Hammer","out",2,"treffer",10,"Treffer",["Ball","Tor oder Garagentor (Eltern fragen)"],["Leg den Ball 6 Schritte vor das Tor.","Nimm 3 Schritte schrägen Anlauf.","Schieß mit voller Kraft flach aufs Tor!"],"Schräg anlaufen, nicht gerade von hinten."],
+["k6","kraft","Weitschuss-Rekord","out",3,"rekord",0,"Schritte",["Ball","Wiese"],["Schieß den Ball so weit du kannst.","Zähl mit großen Schritten, wie weit er geflogen ist (bis zum ersten Aufprall).","Drei Versuche – der beste zählt."],"Lehn dich beim Schuss nicht nach hinten."],
+["z1","ziel","Wäschekorb-Treffer","in",1,"treffer",10,"Treffer",["Softball","Wäschekorb"],["Leg den Wäschekorb auf die Seite – das ist dein Tor.","Geh 3 Schritte weg.","Schieß mit der Innenseite hinein. 10 Versuche!"],"Innenseite ist genauer als Spann."],
+["z2","ziel","Becher-Kegeln","in",1,"treffer",10,"Treffer",["Ball","6 Becher"],["Bau aus 6 Bechern eine Pyramide.","Geh 4 Schritte weg.","Jeder Schuss, der Becher umwirft, ist ein Treffer. Dann neu aufbauen."],"Ziel genau auf die Mitte der Pyramide."],
+["z3","ziel","Ecken-Jäger","in",2,"treffer",10,"Treffer",["Softball","2 Stühle","Mitspieler"],["Bau mit 2 Stühlen ein Tor.","Dein Mitspieler ruft eine Ecke: links oder rechts.","Triff genau diese Seite!"],"Erst hinschauen, dann schießen – nicht beides gleichzeitig."],
+["z4","ziel","Schwacher-Fuß-Tor","in",2,"treffer",10,"Treffer",["Softball","Wäschekorb"],["Wie Wäschekorb-Treffer –","aber nur mit deinem schwächeren Fuß!","10 Versuche."],"Der schwache Fuß wird nur stark, wenn du ihn benutzt."],
+["z5","ziel","Lattenkreuz","out",3,"treffer",10,"Treffer",["Ball","Tor","2 Handtücher"],["Häng in beide oberen Ecken vom Tor ein Handtuch.","Geh 8 Schritte weg.","Treff die Handtücher! 10 Versuche."],"Für hohe Schüsse leicht unter die Ballmitte treffen."],
+["z6","ziel","Volley-Treffer","out",3,"treffer",10,"Treffer",["Ball","Tor"],["Wirf dir den Ball selbst leicht hoch.","Schieß ihn aus der Luft, bevor er den Boden berührt.","Wie viele gehen ins Tor?"],"Den Ball ganz genau anschauen, bis du ihn triffst."],
+["s1","speed","Blitz-Füße","in",1,"zeit",20,"",["nichts"],["Stell dich hin, leicht in die Knie.","Trippel auf der Stelle so schnell du kannst!","Arme machen mit. 20 Sekunden Vollgas."],"Nur auf den Fußballen – leise wie eine Maus, schnell wie ein Blitz."],
+["s2","speed","Linien-Hüpfer","in",1,"zaehl",30,"Sprünge",["Klebeband"],["Kleb eine Linie auf den Boden.","Spring mit beiden Beinen seitlich drüber, hin und her.","Zähl jeden Sprung."],"Ganz kurze Bodenkontakte, als wäre der Boden heiß."],
+["s3","speed","Pfiff-Reaktion","in",2,"reaktion",60,"",["Platz im Flur oder Zimmer"],["Leg dich auf den Bauch.","Die App pfeift, wenn du es nicht erwartest!","Beim Pfiff: sofort aufspringen und 3 schnelle Schritte sprinten.","Zurück auf den Bauch und warten."],"Nicht zu früh losrennen – Fehlstart!"],
+["s4","speed","Frosch-Sprünge","in",1,"wdh",10,"",["nichts"],["In die Hocke gehen, Arme nach hinten.","Mit Schwung so weit nach vorne springen wie ein Frosch.","Leise landen, kurz stehen, nochmal."],"Arme kräftig nach vorne reißen – das gibt Extra-Weite."],
+["s5","speed","10-Meter-Sprint","out",2,"stopp",0,"s",["2 Hütchen"],["Leg Start und Ziel 12 große Schritte auseinander.","Bei „Los“ sprinten, die App stoppt die Zeit.","Im Ziel auf STOPP drücken (oder Mitspieler drückt)."],"Die ersten 3 Schritte ganz klein und schnell."],
+["s6","speed","Pendel-Sprint","out",3,"stopp",0,"s",["3 Hütchen"],["Leg 3 Hütchen in eine Reihe, je 5 Schritte Abstand.","Sprint zum mittleren, zurück zum Start, zum letzten, zurück.","Beim Wenden das Hütchen mit der Hand berühren."],"Beim Bremsen tief in die Knie gehen."],
+["c1","koord","Flamingo","in",1,"zeit",30,"",["nichts"],["Steh auf einem Bein.","Das andere Bein angewinkelt hochheben.","30 Sekunden halten. Profis machen dabei die Augen zu!"],"Such dir einen Punkt an der Wand und schau ihn an."],
+["c2","koord","Klebeband-Leiter","in",1,"stopp",0,"s",["Klebeband"],["Kleb eine Leiter mit 6 Feldern auf den Boden.","In jedes Feld: erst linker Fuß, dann rechter Fuß.","So schnell wie möglich durch, ohne die Linien zu berühren."],"Arme schwingen mit wie beim Rennen."],
+["c3","koord","Klatsch-Fang","in",1,"rekord",0,"mal Klatschen",["Ball"],["Wirf den Ball hoch.","Klatsch in die Hände, bevor du ihn fängst.","Schaffst du zweimal Klatschen? Dreimal? Was ist dein Rekord?"],"Wirf gerade nach oben, nicht nach vorne."],
+["c4","koord","Ball-Flamingo","in",2,"zeit",30,"",["Ball"],["Steh auf einem Bein.","Gib den Ball mit den Händen um deinen Bauch herum, immer im Kreis.","Nach 15 Sekunden Bein wechseln."],"Bauch fest anspannen."],
+["c5","koord","Kreuz-Hampelmann","in",2,"zeit",30,"",["nichts"],["Spring wie beim Hampelmann.","Aber: Wenn die Beine auseinander gehen, kreuzen die Arme vor dir.","Langsam starten, dann schneller."],"Wenn es durcheinander geht: kurz stoppen und neu starten."],
+["c6","koord","Seilspringen","in",2,"rekord",0,"Sprünge",["Springseil","Platz oder draußen"],["Seil hinter die Füße legen.","Schwingen und darüber springen.","Wie viele Sprünge schaffst du ohne Fehler?"],"Kleine Sprünge, die Handgelenke drehen das Seil."],
+["t1","tw","Wand-Fänger","in",1,"zaehl",30,"Fänge",["Softball","Wand"],["Stell dich 2 Schritte vor die Wand.","Wirf den Ball an die Wand und fang ihn wieder.","Zähl alle sauberen Fänge."],"Hände bilden ein W, die Daumen berühren sich fast."],
+["t2","tw","Grundstellung","in",1,"wdh",10,"",["nichts"],["Füße schulterbreit, Knie leicht gebeugt.","Hände vor dem Bauch, Handflächen nach vorne.","Kurz hochhüpfen und sofort wieder in die Grundstellung."],"Gewicht auf den Fußballen – bereit für jede Ecke."],
+["t3","tw","Kissen-Fallschule","in",2,"wdh",6,"",["Softball","Matratze oder viele Kissen"],["Knie dich vor die Kissen, Ball in beiden Händen.","Lass dich zur Seite auf die Kissen fallen.","Ball festhalten! 3 mal links, 3 mal rechts."],"Nur auf weicher Unterlage. Auf die Seite fallen, nicht auf den Ellbogen."],
+["t4","tw","Fall-Ball","in",2,"zaehl",30,"Fänge",["Ball","Mitspieler"],["Dein Mitspieler hält den Ball auf Schulterhöhe.","Plötzlich lässt er ihn fallen.","Fang ihn, bevor er zum zweiten Mal aufspringt!"],"Nicht auf die Hände vom Mitspieler schauen, sondern auf den Ball."],
+["t5","tw","Elfmeter-Killer","out",2,"treffer",10,"Paraden",["Ball","Tor","Mitspieler"],["Stell dich ins Tor.","Dein Mitspieler schießt aus 6 Schritten.","Halte so viele wie möglich!"],"Bis zum Schuss in der Mitte bleiben."],
+["t6","tw","Hechtsprung","out",3,"wdh",8,"",["Ball","Wiese","Mitspieler"],["Mitspieler wirft den Ball etwas neben dich.","Mach einen großen Schritt und spring seitlich.","Ball fangen und weich auf der Seite landen."],"Nur auf weicher Wiese üben."],
+["b7","ball","Sohlen-Kreise","in",1,"zeit",30,"",["Ball"],["Stell die Sohle oben auf den Ball.","Roll den Ball in kleinen Kreisen unter deinem Fuß.","Nach 15 Sekunden Fuß wechseln."],"Langsam und rund – wie beim Malen eines Kreises."],
+["b8","ball","Innen-Außen","in",2,"zaehl",30,"Kontakte",["Ball"],["Spiel den Ball mit der Innenseite nach innen.","Dann mit der Außenseite desselben Fußes nach außen.","Immer hin und her, nur ein Fuß! Zähl die Kontakte.","Nächstes Mal den anderen Fuß."],"Kleine Berührungen, der Ball bleibt ganz nah."],
+["b9","ball","Roll-und-Stopp","in",1,"wdh",10,"",["Ball"],["Roll den Ball mit der rechten Sohle quer vor dir nach links.","Stopp ihn mit der linken Innenseite.","Jetzt mit der linken Sohle zurück nach rechts rollen.","Jedes Hin und Her zählt eins."],"Erst stoppen, dann weiterrollen."],
+["b10","ball","Aufspringer-Jonglage","in",1,"rekord",0,"Kontakte",["Softball"],["Lass den Ball fallen und einmal aufspringen.","Dann kick ihn mit dem Fuß leicht hoch.","Wieder aufspringen lassen, wieder kicken.","Wie viele Kicks schaffst du hintereinander?"],"Das ist der Trick, mit dem alle Profis jonglieren gelernt haben."],
+["b11","ball","Oberschenkel-Jonglage","in",2,"rekord",0,"Kontakte",["Softball"],["Wirf den Ball auf deinen Oberschenkel.","Knie hoch, der Ball hüpft nach oben.","Abwechselnd links und rechts. Wie viele schaffst du?"],"Oberschenkel waagrecht halten, wie ein Tisch."],
+["b12","ball","V-Zieher","in",2,"wdh",10,"",["Ball"],["Sohle auf den Ball, zieh ihn zurück.","Schieb ihn mit der Innenseite schräg nach vorne zur anderen Seite.","Das sieht aus wie ein V. Dann der andere Fuß."],"Profis machen das in jedem Spiel, um Platz zu bekommen."],
+["b13","ball","Krokette","in",3,"wdh",10,"",["Ball"],["Ball liegt vor dir.","Schieb ihn mit der rechten Innenseite zum linken Fuß.","Der linke Fuß schiebt ihn gleich weiter zur Seite.","Dabei seitlich mitgehen. Hin und zurück zählt eins."],"Ganz schnell, als würde der Ball von Fuß zu Fuß springen."],
+["b14","ball","Luft-Stopper","in",2,"treffer",10,"saubere Stopps",["Softball"],["Wirf den Ball etwas hoch.","Wenn er aufkommt, stopp ihn mit der Sohle.","Er muss sofort liegen bleiben! 10 Versuche."],"Die Sohle wartet schon über dem Aufprallpunkt."],
+["b15","ball","Sitz-Jonglage","in",2,"rekord",0,"Kontakte",["Softball"],["Setz dich auf den Boden, Hände hinter dir abstützen.","Halt den Ball mit beiden Füßen in der Luft, abwechselnd kicken.","Wie viele Kontakte schaffst du?"],"Bauch fest anspannen, Beine leicht angewinkelt."],
+["b16","ball","Hacken-Trick","in",3,"wdh",10,"",["Ball"],["Lauf mit dem Ball langsam nach vorne.","Spiel ihn mit der Hacke nach hinten.","Umdrehen, Ball holen, weiter. Jeder Hackentrick zählt eins."],"Vorher schauen, ob hinter dir Platz ist."],
+["b17","ball","Mini-Kreisel","in",1,"zeit",40,"",["Ball"],["Führ den Ball mit der Innenseite im Kreis um deinen Standfuß.","Ganz kleine Berührungen.","Nach 20 Sekunden die Richtung und den Fuß wechseln."],"Der Ball darf nie weiter als einen Fuß weg sein."],
+["b18","ball","Kopf-hoch-Tik-Tak","in",3,"zaehl",30,"Kontakte",["Ball","Klebeband"],["Kleb einen Punkt an die Wand, auf Augenhöhe.","Mach Tik-Tak mit dem Ball zwischen den Füßen.","Aber: Schau nur auf den Punkt, nicht auf den Ball!"],"So lernst du, das Spiel zu sehen, während du den Ball hast."],
+["b19","ball","Fuß-Knie-Fuß","in",3,"rekord",0,"Runden",["Softball"],["Kick den Ball mit dem Fuß hoch.","Dann einmal mit dem Knie.","Dann wieder mit dem Fuß. Das ist eine Runde. Wie viele schaffst du?"],"Ruhig atmen, den Ball nicht aus den Augen lassen."],
+["d7","drib","Schatzsuche","in",1,"stopp",0,"s",["Ball","8 Becher"],["Verteil 8 Becher im Zimmer.","Dribbel zu jedem Becher und tipp ihn kurz mit der Sohle an.","Wenn alle angetippt sind: zurück zum Start, Zeit stoppen!"],"Plan dir den kürzesten Weg, bevor du losläufst."],
+["d8","drib","Spiegel-Dribbling","in",1,"zeit",60,"",["2 Bälle","Mitspieler"],["Ihr steht euch gegenüber, jeder mit einem Ball.","Dein Mitspieler dribbelt vor, du machst alles genau nach.","Nach 30 Sekunden tauscht ihr."],"Beobachte die Füße vom Vorturner genau."],
+["d9","drib","Stuhl-Tunnel","in",1,"zaehl",45,"Tunnel",["Ball","Stuhl"],["Spiel den Ball unter dem Stuhl durch.","Lauf selbst außen herum und hol den Ball.","Zurück durch den Tunnel. Zähl alle Tunnel!"],"Der Stuhl ist dein Gegner: Ball durch die Beine, du außen vorbei."],
+["d10","drib","Nur-Links-Slalom","in",2,"stopp",0,"s",["Ball","5 Becher"],["Bau den Becher-Slalom auf.","Dribbel durch – aber nur mit deinem schwächeren Fuß!","Hin und zurück, Zeit stoppen."],"Dein schwacher Fuß wird mit jedem Training stärker."],
+["d11","drib","Außenrist-Kurven","in",2,"zeit",40,"",["Ball","Becher"],["Stell einen Becher hin.","Dribbel in Kreisen um den Becher – nur mit dem Außenrist.","Nach 20 Sekunden: anderer Fuß, andere Richtung."],"Fußspitze leicht nach innen drehen."],
+["d12","drib","Sohlen-Slalom","in",2,"stopp",0,"s",["Ball","5 Becher"],["Bau 5 Becher in eine Reihe.","Roll den Ball nur mit der Sohle seitlich durch den Slalom.","Du schaust dabei immer nach vorne. Zeit stoppen!"],"Kleine Hüpfer neben dem Ball machen."],
+["d13","drib","Viereck-Wenden","in",2,"zaehl",45,"Wenden",["Ball","4 Becher"],["Stell 4 Becher als Viereck auf, 3 Schritte groß.","Dribbel von der Mitte zu einem Becher.","Dort: Zieh-Zurück-Wende und zurück zur Mitte.","Dann zum nächsten Becher. Zähl die Wenden."],"Vor der Wende abbremsen, nach der Wende Gas geben."],
+["d14","drib","Cruyff-Trick","in",3,"wdh",10,"",["Ball"],["Tu so, als würdest du schießen.","Statt zu schießen: Spiel den Ball mit der Innenseite hinter dein Standbein.","Dreh dich hinterher und dribbel weg."],"Die Schussbewegung muss echt aussehen – dann fällt der Gegner drauf rein."],
+["d15","drib","Schere","in",3,"wdh",10,"",["Ball"],["Dribbel langsam auf einen Becher zu.","Kreis mit dem Fuß von innen nach außen um den Ball, ohne ihn zu berühren.","Dann mit dem anderen Fuß zur Seite wegziehen."],"Oberkörper geht mit – das macht die Täuschung echt."],
+["d16","drib","Pfiff-Wende","in",2,"reaktion",60,"",["Ball"],["Dribbel langsam durchs Zimmer.","Wenn die App pfeift: sofort Zieh-Zurück-Wende!","Dann in die andere Richtung weiterdribbeln."],"Augen hoch, Ohren auf!"],
+["d17","drib","Dribbel-Fangen","out",1,"zeit",120,"",["Ball","Mitspieler"],["Du hast den Ball, dein Mitspieler will ihn haben.","Schirm den Ball mit deinem Körper ab und dribbel weg.","Wenn er ihn erwischt, tauscht ihr."],"Körper zwischen Gegner und Ball stellen."],
+["d18","drib","Pendel-Dribbling","out",2,"stopp",0,"s",["Ball","4 Hütchen"],["Stell 4 Hütchen in eine Reihe: 3, 6, 9 und 12 Schritte vom Start.","Dribbel zum ersten und zurück, zum zweiten und zurück …","… bis du alle geschafft hast. Zeit stoppen!"],"Bei jeder Wende mit der Sohle stoppen."],
+["d19","drib","Pfiff-Turbo","out",2,"reaktion",60,"",["Ball","Wiese"],["Dribbel ganz gemütlich.","Pfeift die App: 5 Schritte Turbo mit Ball!","Dann wieder gemütlich."],"Beim Turbo den Ball weiter vorlegen."],
+["d20","drib","Eins gegen Eins","out",3,"zeit",120,"",["Ball","Mitspieler","4 Hütchen für 2 Mini-Tore"],["Baut zwei Mini-Tore, 10 Schritte auseinander.","Wer den Ball hat, greift an und versucht ein Tor.","Wer den Ball verliert, verteidigt."],"Den Gegner mit Tempowechsel überraschen."],
+["p7","pass","Sitz-Pässe","in",1,"zaehl",60,"Pässe",["Ball","Mitspieler"],["Ihr sitzt euch gegenüber, 2 Schritte Abstand.","Passt euch den Ball mit den Füßen zu.","Zählt alle Pässe, die ankommen."],"Mit der Innenseite schieben, nicht treten."],
+["p8","pass","Direkt-Pässe","in",2,"zaehl",30,"Pässe",["Softball","Wand"],["Stell dich 2 Schritte vor die Wand.","Pass den Ball zurück, ohne ihn vorher zu stoppen.","Zähl die Direktpässe."],"Fuß schon bereit halten, bevor der Ball ankommt."],
+["p9","pass","Wechselfuß-Pässe","in",2,"zaehl",30,"Pässe",["Softball","Wand"],["Pass gegen die Wand.","Immer abwechselnd: rechts, links, rechts, links.","Zähl alle Pässe."],"Der Ball sollte immer in die Mitte zwischen deine Füße kommen."],
+["p10","pass","Stuhlbein-Pass","in",2,"treffer",10,"Treffer",["Ball","Stuhl"],["Stell einen Stuhl hin.","Geh 3 Schritte weg.","Pass den Ball zwischen zwei Stuhlbeinen durch, ohne sie zu berühren."],"Fußgelenk fest machen, dann wird der Pass genau."],
+["p11","pass","Banden-Billard","in",3,"treffer",10,"Treffer",["Softball","Wand","1 Becher"],["Stell einen Becher schräg neben dich, nah an die Wand.","Pass den Ball gegen die Wand, sodass er zurückprallt und den Becher trifft.","10 Versuche."],"Wie beim Billard: Der Ball prallt im gleichen Winkel ab."],
+["p12","pass","Außenrist-Pass","in",3,"zaehl",30,"Pässe",["Softball","Wand"],["Stell dich schräg zur Wand.","Pass mit dem Außenrist gegen die Wand.","Zähl die Pässe."],"Fußspitze nach unten und innen drehen."],
+["p13","pass","Mitnahme-Pass","in",2,"zaehl",45,"Pässe",["Softball","Wand"],["Pass gegen die Wand.","Nimm den Ball mit der Innenseite zur Seite mit – ein kleiner Schritt.","Dann passen. Immer abwechselnd nach links und rechts mitnehmen."],"Die Ballannahme ist schon die Vorbereitung für den nächsten Pass."],
+["p14","pass","Pass-und-Lauf","out",2,"zaehl",60,"Pässe",["Ball","Mitspieler","Hütchen"],["Pass zu deinem Mitspieler.","Lauf sofort um ein Hütchen hinter dir.","Er passt dir den Ball in den Lauf zurück."],"Nach dem Pass nie stehen bleiben!"],
+["p15","pass","Kurz-Lang","out",2,"zaehl",60,"Pässe",["Ball","Mitspieler"],["Spielt euch abwechselnd kurz (5 Schritte) und lang (12 Schritte) zu.","Der Mitspieler läuft dazu vor und zurück.","Zählt alle Pässe, die ankommen."],"Kurzer Pass mit Innenseite, langer Pass mit Spann."],
+["p16","pass","Flanken-Zone","out",3,"treffer",10,"Treffer",["Ball","Tor","4 Hütchen"],["Leg mit Hütchen eine Zone vor dem Tor.","Geh an die Seite, 10 Schritte weg.","Flank den Ball in die Zone."],"Ball an der Außenseite treffen, dann dreht er sich zum Tor."],
+["p17","pass","Finger-Pass","in",2,"treffer",10,"Treffer",["Ball","4 Becher","Mitspieler"],["Baut zwei Becher-Tore links und rechts.","Dein Mitspieler zeigt kurz vor dem Pass 1 oder 2 Finger.","1 = linkes Tor, 2 = rechtes Tor. Kopf hoch!"],"Erst hochschauen, dann passen."],
+["p18","pass","Distanz-Leiter","in",3,"zaehl",60,"Pässe",["Softball","Wand"],["Start: 1 Schritt vor der Wand.","Nach je 5 Pässen einen Schritt zurück.","Zähl alle Pässe bis die Zeit um ist."],"Je weiter weg, desto fester musst du passen."],
+["k7","kraft","Wand-Sitzen","in",1,"zeit",30,"",["Wand"],["Lehn dich mit dem Rücken an die Wand.","Rutsch runter, bis deine Knie einen rechten Winkel machen – wie auf einem unsichtbaren Stuhl.","Halten!"],"Die Knie bleiben über den Füßen."],
+["k8","kraft","Ausfallschritte","in",2,"wdh",12,"",["nichts"],["Mach einen großen Schritt nach vorne.","Geh tief, das hintere Knie fast bis zum Boden.","Zurückdrücken. Abwechselnd links und rechts."],"Oberkörper bleibt gerade wie ein Turm."],
+["k9","kraft","Einbein-Aufsteher","in",3,"wdh",8,"",["Stuhl"],["Setz dich auf einen Stuhl.","Steh nur mit einem Bein auf, das andere schwebt.","4 mal pro Bein."],"Langsam, ohne Schwung."],
+["k10","kraft","Zehenspitzen-Heber","in",1,"wdh",15,"",["Treppenstufe oder Buch"],["Stell dich mit den Fußballen auf die Kante einer Stufe.","Hoch auf die Zehenspitzen, langsam wieder runter.","Am Geländer festhalten."],"Starke Waden machen dich schneller und deinen Schuss fester."],
+["k11","kraft","Brett","in",1,"zeit",30,"",["nichts"],["Stütz dich auf die Unterarme und Zehenspitzen.","Dein Körper ist gerade wie ein Brett.","Halten!"],"Ein starker Bauch macht einen starken Schuss."],
+["k12","kraft","Seitstütz","in",2,"zeit",30,"",["nichts"],["Leg dich auf die Seite, stütz dich auf einen Unterarm.","Heb die Hüfte, bis du gerade bist.","15 Sekunden pro Seite."],"Nicht durchhängen lassen."],
+["k13","kraft","Sockenball-Volley","in",2,"treffer",10,"Treffer",["Sockenball","Kissen"],["Lehn ein Kissen ans Sofa.","Lass den Sockenball aus der Hand fallen.","Schieß ihn volley aufs Kissen!"],"Knie über den Ball, dann geht er nicht in die Decke."],
+["k14","kraft","Tor-Auf-Tor-Zu","in",1,"wdh",10,"",["nichts"],["Steh auf einem Bein.","Heb das andere Knie hoch und dreh es weit nach außen: Tor auf!","Dann von außen nach innen: Tor zu! 5 pro Bein."],"Gelenkige Hüften schießen fester."],
+["k15","kraft","Superman","in",1,"zeit",20,"",["nichts"],["Leg dich auf den Bauch.","Heb Arme und Beine gleichzeitig vom Boden.","Halten, als würdest du fliegen!"],"Blick zum Boden, Nacken locker."],
+["k16","kraft","Hammer-Serie","out",2,"treffer",10,"Treffer",["5 Bälle oder 1 Ball mehrmals","Tor"],["Leg Bälle nebeneinander, 8 Schritte vor dem Tor.","Schieß einen nach dem anderen mit voller Kraft.","Wie viele gehen ins Tor?"],"Jeder Schuss mit sauberer Technik, nicht nur Kraft."],
+["k17","kraft","Schuss aus dem Lauf","out",3,"treffer",10,"Treffer",["Ball","Tor"],["Dribbel auf das Tor zu.","Leg dir den Ball etwas vor.","Schieß aus dem Lauf, ohne anzuhalten."],"Der letzte Schritt vor dem Schuss ist etwas länger."],
+["k18","kraft","Garagen-Rückpraller","out",2,"zaehl",45,"Schüsse",["Ball","Garagenwand (Eltern fragen)"],["Schieß fest gegen die Wand.","Nimm den Rückpraller an.","Sofort wieder schießen."],"Wechsel zwischen rechts und links."],
+["k19","kraft","Stufen-Sprünge","in",2,"wdh",10,"",["unterste Treppenstufe"],["Stell dich vor die unterste Stufe.","Spring beidbeinig hinauf.","Runtersteigen, nicht springen!"],"Nur die unterste Stufe. Weich landen."],
+["z7","ziel","Kuscheltier-Abschuss","in",1,"treffer",10,"Treffer",["Softball","Kuscheltier","Stuhl"],["Setz ein Kuscheltier auf einen Stuhl.","Geh 3 Schritte weg.","Schieß es vom Stuhl!"],"Ganz genau auf das Ziel schauen."],
+["z8","ziel","Punkte-Jagd","in",2,"rekord",0,"Punkte",["Softball","3 Becher"],["Stell 3 Becher in verschiedenen Abständen auf: 2, 3 und 4 Schritte.","Treffer beim nahen = 1 Punkt, mittleren = 2, weiten = 3.","10 Schüsse – wie viele Punkte?"],"Riskierst du die 3 Punkte?"],
+["z9","ziel","Sofa-Tor","in",1,"treffer",10,"Treffer",["Softball","2 Kissen","Sofa"],["Leg 2 Kissen vor das Sofa als Torpfosten.","Geh 3 Schritte weg.","Schieß zwischen die Kissen."],"Flach schießen – drinnen bleibt der Ball am Boden."],
+["z10","ziel","Banden-Treffer","in",3,"treffer",10,"Treffer",["Softball","Wäschekorb","Wand"],["Stell den Wäschekorb seitlich neben dich an die Wand.","Schieß gegen die Wand, sodass der Ball in den Korb abprallt."],"Ausprobieren, wo du die Wand treffen musst."],
+["z11","ziel","Flach-Schuss","in",2,"treffer",10,"Treffer",["Softball","Stuhl"],["Stell einen Stuhl auf.","Der Ball muss unter der Sitzfläche durch.","Geh 4 Schritte weg. 10 Versuche."],"Oberkörper über dem Ball, Knie über dem Ball."],
+["z12","ziel","Lupfer","in",3,"treffer",10,"Treffer",["Softball","Wäschekorb"],["Stell den Wäschekorb aufrecht hin.","Geh 3 Schritte weg.","Lupf den Ball von unten in den Korb."],"Fußspitze unter den Ball schieben, kurz und weich."],
+["z13","ziel","Elfmeter-Ecken","out",2,"treffer",10,"Treffer",["Ball","Tor","2 Hütchen"],["Stell in beide Ecken des Tores ein Hütchen.","Schieß aus 7 Schritten.","Nur Schüsse zwischen Hütchen und Pfosten zählen!"],"Entscheide dich vor dem Anlauf und ändere die Ecke nicht."],
+["z14","ziel","Dribbeln und Schießen","out",2,"treffer",10,"Treffer",["Ball","Tor","3 Hütchen"],["Dribbel durch 3 Hütchen.","Danach sofort aufs Tor schießen.","10 Versuche."],"Nach dem letzten Hütchen kurz hochschauen."],
+["z15","ziel","Torwart-Duell","out",2,"treffer",10,"Tore",["Ball","Tor","Mitspieler"],["Dein Mitspieler geht ins Tor.","Du schießt aus 8 Schritten.","Wie viele Tore schießt du?"],"Schau, wo der Torwart steht – und schieß dahin, wo er nicht ist."],
+["z16","ziel","Wechselfuß-Schüsse","in",2,"treffer",10,"Treffer",["Softball","Wäschekorb"],["Wäschekorb seitlich hinlegen.","Abwechselnd mit rechts und links schießen.","10 Versuche."],"Der schwache Fuß darf langsamer schießen – Hauptsache genau."],
+["z17","ziel","Freistoß über die Mauer","out",3,"treffer",10,"Tore",["Ball","Tor","2 Stühle oder große Kartons"],["Stellt eine Mauer aus Stühlen 4 Schritte vor dem Ball auf.","Schieß über die Mauer ins Tor."],"Unter die Ballmitte treffen, aber nicht zu fest."],
+["z18","ziel","Becher-Sniper","in",3,"treffer",10,"Treffer",["Ball","1 Becher"],["Stell einen einzelnen Becher auf.","Geh 4 Schritte weg.","Triff ihn! Nur 10 Versuche."],"Innenseite, ganz ruhiger Schuss."],
+["z19","ziel","Dreh-Schuss","out",3,"treffer",10,"Tore",["Ball","Tor","Mitspieler"],["Du stehst mit dem Rücken zum Tor.","Dein Mitspieler passt dir den Ball.","Annehmen, umdrehen, schießen!"],"Bei der Annahme schon zur Seite drehen."],
+["s7","speed","Hampelmann-Turbo","in",1,"zeit",30,"",["nichts"],["Mach Hampelmänner.","So schnell du kannst!","30 Sekunden Vollgas."],"Leise landen auf den Fußballen."],
+["s8","speed","Knie-Hoch-Lauf","in",1,"zeit",20,"",["nichts"],["Lauf auf der Stelle.","Knie ganz hoch bis zum Bauch.","Arme schwingen kräftig mit."],"Stell dir vor, du läufst über heiße Steine."],
+["s9","speed","Anfersen","in",1,"zeit",20,"",["nichts"],["Lauf auf der Stelle.","Die Fersen tippen an deinen Po.","Schnell, schnell, schnell!"],"Oberkörper bleibt aufrecht."],
+["s10","speed","Stern-Sprünge","in",2,"wdh",10,"",["nichts"],["In die Hocke gehen.","Hochspringen und Arme und Beine weit auseinander strecken wie ein Stern.","Leise landen."],"In der Luft ganz groß machen!"],
+["s11","speed","Kissen-Hürden","in",1,"stopp",0,"s",["4 Kissen"],["Leg 4 Kissen in eine Reihe, mit Abstand.","Spring beidbeinig über alle Kissen.","Am Ende umdrehen und zurück. Zeit stoppen!"],"Arme schwingen mit nach vorne."],
+["s12","speed","Einbein-Hüpfer","in",2,"wdh",16,"",["Klebeband"],["Kleb eine Linie auf den Boden.","Hüpf auf einem Bein vor und zurück über die Linie.","8 mal pro Bein."],"Kurz und schnell – nicht hoch."],
+["s13","speed","Pfiff-Drehung","in",2,"reaktion",60,"",["Platz"],["Stell dich mit dem Rücken in Laufrichtung.","Beim Pfiff: umdrehen und 3 schnelle Schritte sprinten.","Zurück an den Start und warten."],"Drehen über die Schulter, nicht hüpfen."],
+["s14","speed","Socken-Schnapper","in",2,"zaehl",30,"Fänge",["Socke","Mitspieler"],["Dein Mitspieler hält eine Socke über deiner Hand.","Er lässt sie plötzlich fallen.","Schnapp sie, bevor sie den Boden berührt!"],"Nicht auf die Hand schauen, sondern auf die Socke."],
+["s15","speed","Hocksprünge","in",3,"wdh",8,"",["nichts"],["Spring hoch.","Zieh die Knie zur Brust.","Weich landen und sofort wieder."],"Nur auf weichem Boden oder Teppich."],
+["s16","speed","Bergsteiger","in",2,"zeit",20,"",["nichts"],["Stütz dich auf die Hände wie beim Liegestütz.","Zieh abwechselnd die Knie schnell zur Brust.","Als würdest du einen Berg hochklettern!"],"Hüfte unten lassen."],
+["s17","speed","Fliegender Sprint","out",2,"stopp",0,"s",["3 Hütchen"],["Leg 3 Hütchen: Start, 10 Schritte, 20 Schritte.","Lauf locker los und gib ab dem mittleren Hütchen Vollgas.","Gestoppt wird nur das zweite Stück."],"Mit Schwung in die Messstrecke laufen."],
+["s18","speed","Hügel-Sprints","out",3,"wdh",6,"",["kleiner Hügel"],["Sprint einen kleinen Hügel hinauf.","Geh langsam wieder runter.","6 mal."],"Bergauf kräftig die Arme einsetzen."],
+["s19","speed","Schwänzchen-Fangen","out",1,"zeit",120,"",["2 Tücher","Mitspieler"],["Jeder steckt ein Tuch hinten in den Hosenbund.","Versucht, euch gegenseitig das Tuch zu klauen!","Wer seins verliert, bekommt es zurück und weiter geht’s."],"Schnelle Richtungswechsel sind dein Schutz."],
+["s20","speed","Zickzack-Sprint","out",2,"stopp",0,"s",["5 Hütchen"],["Leg 5 Hütchen im Zickzack.","Sprint ohne Ball von Hütchen zu Hütchen.","Zeit stoppen!"],"Bei jedem Hütchen kurz tief gehen."],
+["c7","koord","Krebsgang","in",1,"zeit",30,"",["nichts"],["Setz dich hin, Hände hinter dir, Po hoch.","Lauf wie ein Krebs vorwärts und rückwärts.","30 Sekunden."],"Po nicht absetzen!"],
+["c8","koord","Bärengang","in",1,"zeit",30,"",["nichts"],["Hände und Füße auf dem Boden, Knie schweben.","Lauf wie ein Bär durchs Zimmer.","30 Sekunden."],"Rechte Hand und linker Fuß gleichzeitig."],
+["c9","koord","Rein-Raus-Leiter","in",2,"stopp",0,"s",["Klebeband"],["Benutz deine Klebeband-Leiter.","Rein-rein (beide Füße ins Feld), raus-raus (beide Füße links und rechts daneben).","Feld für Feld bis zum Ende. Zeit stoppen!"],"Erst langsam den Rhythmus finden: rein, rein, raus, raus."],
+["c10","koord","Ball-Achter","in",1,"zaehl",30,"Achter",["Ball"],["Steh breitbeinig.","Gib den Ball mit den Händen in einer Acht durch deine Beine.","Zähl die Achten."],"Ball ganz knapp über dem Boden halten."],
+["c11","koord","Blind-Flamingo","in",3,"zeit",30,"",["nichts"],["Steh auf einem Bein.","Mach die Augen zu.","30 Sekunden halten!"],"Arme ausbreiten hilft."],
+["c12","koord","Kissen-Balance","in",2,"zaehl",30,"Fänge",["Kissen","Ball","Mitspieler"],["Steh mit einem Bein auf einem Kissen.","Dein Mitspieler wirft dir den Ball zu.","Fangen und zurückwerfen, ohne abzusteigen."],"Knie leicht gebeugt."],
+["c13","koord","Zwei-Ball-Zirkus","in",3,"zaehl",30,"Fänge",["Ball","Tennisball"],["Mach Sohlen-Tippen auf dem Fußball.","Gleichzeitig wirfst du einen Tennisball hoch und fängst ihn.","Zähl die Fänge!"],"Das ist schwer – bleib geduldig!"],
+["c14","koord","Purzelbaum","in",1,"wdh",5,"",["Matratze oder Turnmatte"],["Hock dich hin, Hände auf die Matte.","Kinn auf die Brust.","Roll über den Rücken ab."],"Nur auf weicher Unterlage. Eltern helfen beim ersten Mal."],
+["c15","koord","Linien-Tänzer","in",1,"stopp",0,"s",["Klebeband"],["Kleb eine lange gerade Linie.","Balancier vorwärts darauf bis zum Ende, Fuß vor Fuß.","Dann rückwärts zurück. Zeit stoppen!"],"Arme zur Seite wie ein Seiltänzer."],
+["c16","koord","Spiegel-Spiel","in",1,"zeit",60,"",["Mitspieler"],["Stellt euch gegenüber.","Einer macht Bewegungen vor, der andere spiegelt alles.","Nach 30 Sekunden tauschen."],"Je schneller der Vorturner, desto lustiger!"],
+["c17","koord","Klatsch-Kombi","in",2,"zeit",30,"",["nichts"],["Hampelmann: Beine auseinander = Klatschen über dem Kopf.","Beine zusammen = Klatschen hinter dem Rücken.","Im Rhythmus bleiben!"],"Langsam starten."],
+["c18","koord","Prell-König","in",1,"zaehl",30,"Prell",["Ball (springt gut)"],["Prell den Ball mit der Hand wie beim Basketball.","Abwechselnd linke und rechte Hand.","Geh dabei durchs Zimmer. Zähl die Prells."],"Mit den Fingerspitzen drücken, nicht schlagen."],
+["c19","koord","Seil-Kreuzsprung","in",3,"rekord",0,"Sprünge",["Springseil"],["Spring Seil.","Bei jedem zweiten Sprung kreuzt du die Arme vor dem Bauch.","Wie viele schaffst du ohne Fehler?"],"Arme beim Kreuzen weit nach vorne strecken."],
+["c20","koord","Einbein-Sohlen-Tippen","in",3,"zaehl",30,"Tipper",["Ball"],["Steh auf dem linken Bein.","Tipp mit dem rechten Fuß ganz oft oben auf den Ball.","Nach 15 Sekunden Bein wechseln."],"Standbein leicht beugen."],
+["t7","tw","Ball-Kreisen","in",1,"zeit",30,"",["Ball"],["Gib den Ball mit beiden Händen um deinen Kopf, dann um den Bauch, dann um die Knie.","Und wieder hoch.","Nicht fallen lassen!"],"Torhüter lieben den Ball in ihren Händen."],
+["t8","tw","Liegend-Fänger","in",1,"zaehl",30,"Fänge",["Softball"],["Leg dich auf den Rücken.","Wirf den Ball gerade nach oben.","Fang ihn mit beiden Händen. Zähl die Fänge."],"Hände bilden ein W."],
+["t9","tw","Knie-Paraden","in",2,"treffer",10,"Paraden",["Softball","Kissen","Mitspieler"],["Knie dich auf ein Kissen.","Dein Mitspieler wirft links oder rechts neben dich.","Fang den Ball, auch wenn du dich strecken musst!"],"Körper hinter den Ball bringen."],
+["t10","tw","Höchster Punkt","in",2,"zaehl",30,"Fänge",["Softball"],["Wirf den Ball hoch.","Spring ab und fang ihn ganz oben, so hoch wie möglich.","Landen auf beiden Füßen."],"Ein Knie hochziehen schützt dich im Spiel."],
+["t11","tw","Bodenball-Aufnahme","in",1,"wdh",10,"",["Ball","Wand"],["Roll den Ball gegen die Wand.","Wenn er zurückrollt: tief gehen, Hände wie eine Schaufel.","Ball aufnehmen und an die Brust drücken."],"Beine zusammen – damit nichts durchrutscht."],
+["t12","tw","Bowling-Abwurf","in",1,"treffer",10,"Treffer",["Ball","2 Becher"],["Bau ein Becher-Tor.","Roll den Ball mit einer Hand wie beim Bowling hindurch.","10 Versuche aus 4 Schritten."],"So spielen Torhüter den Ball schnell zum Mitspieler."],
+["t13","tw","Abschlag-Ziel","out",2,"treffer",10,"Treffer",["Ball","4 Hütchen"],["Leg 15 Schritte weit eine Zone aus 4 Hütchen.","Lass den Ball aus der Hand fallen und schieß ihn ab.","Wie oft landet er in der Zone?"],"Ball nicht hochwerfen, nur fallen lassen."],
+["t14","tw","Pfosten-Pendel","in",1,"zaehl",30,"Berührungen",["2 Becher"],["Stell 2 Becher als Pfosten, 3 Schritte auseinander.","Mit Seitwärtsschritten hin und her, jeden Becher mit der Hand antippen.","Zähl die Berührungen."],"Nicht die Beine kreuzen!"],
+["t15","tw","Umdreh-Fänger","in",3,"zaehl",30,"Fänge",["Softball","Mitspieler"],["Steh mit dem Rücken zu deinem Mitspieler.","Er ruft „Jetzt!“ und wirft gleichzeitig.","Umdrehen und fangen!"],"Schnell drehen, Hände sofort hoch."],
+["t16","tw","Tennisball-Fänger","in",2,"zaehl",30,"Fänge",["Tennisball","Wand"],["Wirf einen Tennisball an die Wand.","Fang ihn mit einer Hand.","Abwechselnd rechts und links. Zähl die Fänge."],"Kleine Bälle machen schnelle Hände."],
+["t17","tw","Aufspringen-Fangen","in",3,"wdh",8,"",["Softball","Mitspieler","Kissen"],["Leg dich auf den Bauch.","Dein Mitspieler ruft und wirft.","Spring auf und fang den Ball!"],"Hände sofort vor den Körper."],
+["t18","tw","Ballon-Fausten","in",1,"zaehl",30,"Fäuste",["Luftballon"],["Halt den Luftballon mit Fausten in der Luft.","Beide Fäuste zusammen, wie ein Hammer.","Zähl die Faustschläge."],"Torhüter fausten Bälle weg, die sie nicht fangen können."],
+["t19","tw","Herauslaufen","out",3,"wdh",6,"",["Ball","Tor","Mitspieler"],["Dein Mitspieler dribbelt aufs Tor zu.","Lauf ihm entgegen und mach dich groß und breit.","Schnapp dir den Ball, bevor er schießt."],"Kurz vor ihm abbremsen und tief werden."],
+["h1","kopf","Ballon-Köpfeln","in",1,"rekord",0,"Kopfbälle",["Luftballon"],["Halt den Luftballon nur mit dem Kopf in der Luft.","Mit der Stirn treffen!","Wie viele Kopfbälle hintereinander?"],"Augen auf – schau den Ballon an, bis er die Stirn berührt."],
+["h2","kopf","Ballon-Körper-Jonglage","in",1,"rekord",0,"Kontakte",["Luftballon"],["Halt den Ballon in der Luft.","Erlaubt: Kopf, Knie, Fuß – keine Hände!","Wie viele Kontakte?"],"Abwechseln macht es lustiger."],
+["h3","kopf","Partner-Ballon","in",1,"zaehl",60,"Kopfbälle",["Luftballon","Mitspieler"],["Köpft euch den Ballon gegenseitig zu.","Er darf den Boden nicht berühren.","Zählt alle Kopfbälle."],"Stirn nach vorne bringen, nicht nur warten."],
+["h4","kopf","Stirn-Technik","in",1,"wdh",10,"",["Softball oder Luftballon"],["Wirf dir den Ball ganz leicht selbst an.","Köpf ihn mit der Stirn zurück in deine Hände.","Augen bleiben offen!"],"Nur mit einem ganz weichen Ball."],
+["h5","kopf","Knie-Kopfball","in",2,"treffer",10,"Treffer",["Luftballon","Mitspieler"],["Knie dich hin.","Dein Mitspieler wirft den Ballon zu dir.","Köpf ihn genau zurück in seine Hände."],"Oberkörper nach hinten, dann nach vorne schnellen."],
+["h6","kopf","Ballon-Korb","in",2,"treffer",10,"Treffer",["Luftballon","Wäschekorb"],["Wäschekorb aufrecht hinstellen.","Wirf dir den Ballon hoch.","Köpf ihn in den Korb!"],"Von oben nach unten köpfen."],
+["h7","kopf","Sprung-Kopfball","in",2,"wdh",10,"",["Luftballon"],["Wirf den Ballon hoch.","Spring ab und köpf ihn im höchsten Punkt.","Weich landen."],"Mit beiden Beinen abspringen."],
+["h8","kopf","Brust-Annahme","in",2,"wdh",10,"",["Softball"],["Wirf den Ball leicht hoch.","Stopp ihn mit der Brust, lehn dich dabei etwas zurück.","Lass ihn runterfallen und stopp ihn mit der Sohle."],"Brust raus, Arme zur Seite."],
+["h9","kopf","Kopfball-Tennis","in",3,"zaehl",60,"Kopfbälle",["Luftballon","Schnur oder Sofa als Netz","Mitspieler"],["Spannt eine Schnur oder nehmt das Sofa als Netz.","Köpft den Ballon hin und her über das Netz.","Zählt die Kopfbälle."],"Ein Kontakt pro Seite – oder zwei, wenn es schwer ist."],
+["h10","kopf","Wand-Köpfler","in",3,"rekord",0,"Kopfbälle",["Luftballon","Wand"],["Stell dich nah an die Wand.","Köpf den Ballon gegen die Wand und wieder und wieder.","Wie viele schaffst du ohne Hände?"],"Kleine Kopfbewegungen, nicht nicken wie verrückt."],
+["h11","kopf","Kopfball aufs Tor","out",2,"treffer",10,"Tore",["Softball","Tor","Mitspieler"],["Stell dich 3 Schritte vors Tor.","Dein Mitspieler wirft den weichen Ball an.","Köpf ihn ins Tor."],"Nur mit einem weichen Ball!"],
+["h12","kopf","Flugkopfball","out",3,"treffer",10,"Tore",["Luftballon oder Softball","Wiese","Tor"],["Auf weicher Wiese: Mitspieler wirft flach an.","Spring nach vorne und köpf im Flug!","Mit den Händen weich abfangen."],"Nur auf weicher Wiese."],
+["a1","aus","Zimmer-Zirkel","in",1,"zeit",120,"",["nichts"],["4 Stationen, jede 30 Sekunden:","1. Hampelmann  2. Kniebeugen","3. Bergsteiger  4. Trippeln auf der Stelle","Ohne Pause von einer zur nächsten!"],"Wenn es zu anstrengend wird: kurz langsamer, aber nicht aufhören."],
+["a2","aus","Kicker-Intervalle","in",2,"zeit",240,"",["nichts"],["20 Sekunden Vollgas Knie-Hoch-Lauf.","10 Sekunden Pause.","Das 8 mal hintereinander!"],"Am Ende bist du richtig k.o. – genau so soll es sein."],
+["a3","aus","Treppen-Läufer","in",1,"zeit",120,"",["Treppe"],["Geh die Treppe zügig hoch und runter.","Immer am Geländer festhalten.","2 Minuten durchgehend."],"Nicht rennen – zügig gehen reicht!"],
+["a4","aus","Tanz-Party","in",1,"zeit",180,"",["Lieblingslied"],["Mach dein Lieblingslied an.","Tanz das ganze Lied, ohne stehen zu bleiben!","Wilde Bewegungen erwünscht."],"Fußballer brauchen Rhythmus – das hier zählt!"],
+["a5","aus","Dribbel-Marathon","in",2,"zeit",180,"",["Ball"],["Dribbel 3 Minuten lang durchs Zimmer.","Kein Stehenbleiben!","Wechsel immer wieder die Füße."],"Ruhig atmen."],
+["a6","aus","Seil-Intervalle","in",2,"zeit",120,"",["Springseil"],["30 Sekunden Seilspringen.","30 Sekunden Pause.","Zweimal."],"Lieber langsam und ohne Fehler."],
+["a7","aus","Garten-Runden","out",1,"zeit",300,"",["Garten oder Wiese"],["Lauf 5 Minuten locker im Kreis.","So schnell, dass du noch reden kannst."],"Das ist dein Ausdauer-Motor."],
+["a8","aus","Fahrtspiel","out",2,"zeit",300,"",["Wiese"],["Lauf 5 Minuten.","Wechsel ab: gehen, locker laufen, kurz sprinten.","Du entscheidest, wann!"],"So läuft es im echten Spiel auch."],
+["a9","aus","Pendel-Serie","out",3,"zeit",240,"",["2 Hütchen"],["Leg 2 Hütchen 15 Schritte auseinander.","Lauf hin und her: 30 Sekunden schnell, 30 Sekunden gehen.","4 Minuten lang."],"Bei der Wende die Hand ans Hütchen."],
+["a10","aus","Ausdauer-Dribbling","out",2,"zeit",300,"",["Ball","Wiese"],["Dribbel 5 Minuten über die Wiese.","Kurven, Wenden, Tempowechsel.","Nicht stehen bleiben!"],"Kopf hoch – wo ist Platz?"]
+].map(a=>({id:a[0],c:a[1],n:a[2],w:a[3],l:a[4],t:a[5],a:a[6],u:a[7],eq:a[8],st:a[9],tip:a[10]}));
+const EXI=Object.fromEntries(EX.map(e=>[e.id,e]));
+/* Monatstests: immer gleicher Aufbau, damit Ergebnisse vergleichbar bleiben. m: stopp | zaehl | mess | treffer ; dir 1 = mehr ist besser, -1 = weniger ist besser */
+const TESTS=[
+{id:"T1",n:"10-m-Sprint",c:"speed",w:"out",m:"stopp",u:"s",dir:-1,tries:2,set:["Miss mit dem Maßband genau 10 Meter ab.","Leg je ein Hütchen an Start und Ziel.","Immer auf Rasen, immer mit denselben Schuhen."],rul:["Hochstart: vorderer Fuß an der Startlinie.","Ein Erwachsener startet die Stoppuhr bei deiner ersten Bewegung.","STOPP, wenn deine Brust die Ziellinie überquert.","2 Versuche mit 2 Minuten Pause. Der bessere zählt."]},
+{id:"T2",n:"Flur-Pendellauf 4 × 5 m",c:"speed",w:"in",m:"stopp",u:"s",dir:-1,tries:2,set:["Kleb zwei Linien genau 5 Meter auseinander (Maßband!).","Immer derselbe Flur, Socken oder dieselben Hallenschuhe."],rul:["Start hinter Linie A.","Lauf zu Linie B, berühr sie mit dem Fuß, zurück zu A, nochmal zu B und zurück – 4 Strecken.","STOPP, wenn du Linie A zum letzten Mal überquerst.","2 Versuche, der bessere zählt."]},
+{id:"T3",n:"Standweitsprung",c:"kraft",w:"in",m:"mess",u:"cm",dir:1,tries:3,set:["Kleb eine Absprunglinie auf einen rutschfesten Boden.","Leg ein Maßband daneben."],rul:["Beidbeinig von der Linie abspringen, Arme dürfen schwingen.","Landen, ohne nach hinten zu fallen.","Gemessen wird bis zur hintersten Ferse.","3 Versuche, der beste zählt."]},
+{id:"T4",n:"Becher-Slalom-Test",c:"drib",w:"in",m:"stopp",u:"s",dir:-1,tries:2,set:["6 Becher in einer geraden Linie, genau 1 Meter Abstand (mit Klebeband markieren).","Erster Becher genau 1 Meter hinter der Startlinie.","Immer derselbe Ball."],rul:["Start hinter der Linie, Ball am Fuß.","Slalom durch alle Becher, um den letzten herum, Slalom zurück.","STOPP, wenn der Ball über die Startlinie rollt.","Jeder umgefallene Becher: +1 Sekunde. 2 Versuche."]},
+{id:"T5",n:"Dribbel-Sprint 2 × 10 m",c:"drib",w:"out",m:"stopp",u:"s",dir:-1,tries:2,set:["Wie beim 10-m-Sprint: Start und Hütchen genau 10 Meter weit.","Immer derselbe Ball."],rul:["Dribbel zum Hütchen, einmal herum, zurück.","STOPP, wenn der Ball über die Startlinie rollt.","2 Versuche, der bessere zählt."]},
+{id:"T6",n:"Jonglier-Test",c:"ball",w:"in",m:"mess",u:"Kontakte",dir:1,tries:3,set:["Immer derselbe Ball (am besten der Softball – dann geht es auch im Winter)."],rul:["Start aus der Hand.","Erlaubt: Füße, Oberschenkel, Kopf. Keine Hände, kein Aufspringen.","Gezählt wird bis der Ball den Boden berührt.","3 Versuche, der beste zählt."]},
+{id:"T7",n:"Sohlen-Tipp-Test 20 s",c:"ball",w:"in",m:"zaehl",a:20,u:"Tipper",dir:1,tries:1,set:["Immer derselbe Ball, liegt ruhig auf dem Boden."],rul:["Abwechselnd links und rechts mit der Sohle oben auf den Ball tippen.","Ein Erwachsener zählt mit.","Rollt der Ball weg: zurücklegen, die Zeit läuft weiter."]},
+{id:"T8",n:"Wandpass-Test 30 s",c:"pass",w:"in",m:"zaehl",a:30,u:"Pässe",dir:1,tries:1,set:["Kleb eine Linie genau 2 Meter vor der Wand.","Immer derselbe Softball."],rul:["Pässe gegen die Wand, beide Füße erlaubt.","Es zählen nur Pässe, die hinter der Linie geschossen werden.","Ein Erwachsener zählt mit."]},
+{id:"T9",n:"Zielschuss-Test",c:"ziel",w:"in",m:"treffer",a:10,u:"Treffer",dir:1,tries:1,set:["Wäschekorb auf die Seite legen, Öffnung zu dir.","Ball genau 4 Meter vor dem Korb (Klebeband-Punkt).","Immer derselbe Ball und derselbe Korb."],rul:["10 Schüsse aus dem Stand oder 1 Schritt Anlauf.","Treffer = Ball bleibt im Korb oder berührt den Korbboden."]},
+{id:"T10",n:"Flamingo-Test",c:"koord",w:"in",m:"stopp",u:"s",dir:1,tries:2,set:["Harter Boden, barfuß."],rul:["Auf dem Lieblingsbein stehen, Hände in die Hüften, das andere Bein angewinkelt.","Augen offen. Auf LOS geht die Uhr.","STOPP, wenn ein Fuß den Boden berührt oder die Hände die Hüfte verlassen.","Höchstens 60 Sekunden. 2 Versuche."]},
+{id:"T11",n:"Seilspring-Test 30 s",c:"koord",w:"in",m:"zaehl",a:30,u:"Sprünge",dir:1,tries:1,set:["Immer dasselbe Springseil."],rul:["30 Sekunden beidbeinig springen.","Bei einem Fehler sofort weiterspringen.","Gezählt werden alle gültigen Sprünge."]},
+{id:"T12",n:"Wand-Fang-Test 30 s",c:"tw",w:"in",m:"zaehl",a:30,u:"Fänge",dir:1,tries:1,set:["Kleb eine Linie genau 2 Meter vor der Wand.","Immer derselbe Softball."],rul:["Mit beiden Händen an die Wand werfen und sauber fangen.","Nur saubere Fänge hinter der Linie zählen."]},
+{id:"T13",n:"Weitschuss-Test",c:"kraft",w:"out",m:"mess",u:"m",dir:1,tries:3,set:["Wiese, Maßband.","Immer derselbe Ball."],rul:["Ruhender Ball, höchstens 3 Schritte Anlauf.","Gemessen wird bis zum ersten Aufprall, in ganzen Metern.","3 Versuche, der beste zählt."]},
+{id:"T14",n:"Ballon-Kopfball-Test",c:"kopf",w:"in",m:"mess",u:"Kopfbälle",dir:1,tries:3,set:["Ein normaler Luftballon, etwa so groß wie ein Fußball aufgeblasen."],rul:["Nur mit dem Kopf in der Luft halten.","Gezählt wird bis der Ballon den Boden oder etwas anderes berührt.","3 Versuche, der beste zählt."]},
+{id:"T15",n:"Hampelmann-Test 60 s",c:"aus",w:"in",m:"zaehl",a:60,u:"Hampelmänner",dir:1,tries:1,set:["Genug Platz, rutschfester Boden."],rul:["60 Sekunden Hampelmänner.","Nur vollständige zählen: Hände klatschen über dem Kopf.","Ein Erwachsener zählt."]}];
+const TI=Object.fromEntries(TESTS.map(t=>[t.id,t]));
+const MON=["Jänner","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const monKey=d=>{d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+const monName=k=>{const [y,m]=k.split("-");return MON[+m-1]+" "+y};
+const tAvail=()=>TESTS.filter(t=>season()==="sommer"||t.w==="in");
+const tVal=(t,v)=>v==null?"–":(t.u==="s"?fmt(v):v)+" "+t.u;
+const tHist=(p,id)=>Object.keys(p.tests||{}).sort().filter(k=>p.tests[k][id]!=null).map(k=>[k,p.tests[k][id]]);
+function improvements(p){let n=0;TESTS.forEach(t=>{const h=tHist(p,t.id);for(let i=1;i<h.length;i++)if((h[i][1]-h[i-1][1])*t.dir>0)n++});return n}
+const GOAL=e=>({zeit:e.a+" Sekunden durchhalten",zaehl:e.a+" Sekunden – zähl mit!",wdh:e.a+" Wiederholungen",stopp:"Auf Zeit – so schnell du kannst",treffer:e.a+" Versuche – wie viele Treffer?",rekord:"Rekordjagd – so viele wie möglich",reaktion:e.a+" Sekunden – warte auf den Pfiff!"})[e.t];
+const HASREC=t=>["zaehl","stopp","treffer","rekord"].includes(t);
+const RANKS=[[0,"Bambini-Rookie"],[150,"Straßenkicker"],[400,"Nachwuchstalent"],[800,"Stammspieler"],[1400,"Kapitän"],[2200,"Profi"],[3200,"Nationalspieler"],[4500,"Weltstar"],[6000,"Legende"],[8000,"Fußballgott"]];
+const COLORS=["#e63946","#1d4ed8","#111111","#ffffff","#f97316","#7c3aed","#16a34a","#facc15"];
+const pad=n=>String(n).padStart(2,"0");
+const dayKey=d=>{d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const newPlayer=(n,age,col,num)=>({id:uid(),name:n,age:age,col:col,num:num,xp:{},log:[],best:{},badges:[],mis:null,misDone:0});
+const KEY="fbt-akademie-v1";
+let S=null;
+{let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=(loc&&loc.players?loc:null)||{v:1,updated:0,season:"auto",sound:true,players:[newPlayer("Maxi",8,"#e63946",10),newPlayer("Paul",6,"#1d4ed8",7)]};}
+const SCHEMA=2;
+/* Migration: ältere Datenstände werden hier auf den aktuellen Aufbau gebracht. Nie Felder löschen, nur ergänzen. */
+function migrate(d){d.schema=d.schema||1;d.players=d.players||[];d.players.forEach(p=>{p.xp=p.xp||{};p.log=p.log||[];p.best=p.best||{};p.badges=p.badges||[];p.tests=p.tests||{};p.misDone=p.misDone||0});if(d.season==null)d.season="auto";if(d.sound==null)d.sound=true;d.schema=SCHEMA;return d}
+migrate(S);
+const APP_VERSION="1.0.0";
+let PERSIST=null;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen – bitte eine Sicherung herunterladen!")}
+ if(PERSIST===null&&navigator.storage&&navigator.storage.persist){PERSIST=false;navigator.storage.persist().then(v=>{PERSIST=v}).catch(()=>{})}}
+function toast(t){const d=document.createElement("div");d.className="upd";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+const season=()=>S.season!=="auto"?S.season:([3,4,5,6,7,8].includes(new Date().getMonth())?"sommer":"winter");
+const P=id=>S.players.find(p=>p.id===id);
+const totalXP=p=>Object.values(p.xp).reduce((a,b)=>a+b,0);
+const catLvl=x=>1+Math.floor((x||0)/100);
+const catRt=x=>Math.min(99,40+Math.floor((x||0)/20));
+const rating=p=>Math.round(CATS.reduce((a,c)=>a+catRt(p.xp[c.id]),0)/CATS.length);
+const rankI=p=>{const x=totalXP(p);let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k});return i};
+const tier=p=>{const i=rankI(p);return i<2?0:i<4?1:i<7?2:3};
+const days=p=>new Set(p.log.map(l=>dayKey(new Date(l.t))));
+function streak(p){const d=days(p);const x=new Date();if(!d.has(dayKey(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(dayKey(x))){n++;x.setDate(x.getDate()-1)}return n}
+const avail=()=>EX.filter(e=>season()==="sommer"||e.w==="in");
+function mission(p){const k=dayKey();if(p.mis&&p.mis.d===k)return p.mis;let h=0;for(const ch of k+p.id)h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>(h=(h*1103515245+12345)>>>0)/4294967296;
+ const pool=avail().filter(e=>e.l<=(p.age<=6?2:3));const cats=[...new Set(pool.map(e=>e.c))].sort(()=>rnd()-.5).slice(0,3);
+ p.mis={d:k,ids:cats.map(c=>{const o=pool.filter(e=>e.c===c);return o[Math.floor(rnd()*o.length)].id}),done:[]};return p.mis}
+const BADGES=[
+["first","Anpfiff","Erstes Training",p=>p.log.length>=1],
+["t10","Trainingsfleißig","10 Trainings",p=>p.log.length>=10],
+["t50","Trainingsmaschine","50 Trainings",p=>p.log.length>=50],
+["t100","Hundertschaft","100 Trainings",p=>p.log.length>=100],
+["s3","Hattrick-Serie","3 Tage hintereinander",p=>streak(p)>=3],
+["s7","Wochen-Held","7 Tage hintereinander",p=>streak(p)>=7],
+["all","Allrounder","Jeden Bereich trainiert",p=>CATS.every(c=>p.log.some(l=>l.c===c.id))],
+["rec5","Rekordjäger","5 eigene Rekorde",p=>Object.keys(p.best).length>=5],
+["mis1","Missions-Profi","Erste Tagesmission",p=>p.misDone>=1],
+["mis10","Mission Legende","10 Tagesmissionen",p=>p.misDone>=10],
+["lvl5","Spezialist","Ein Bereich auf Level 5",p=>CATS.some(c=>catLvl(p.xp[c.id])>=5)],
+["xp1000","Tausender-Club","1000 XP gesammelt",p=>totalXP(p)>=1000],
+["win","Winter-Krieger","10 Zimmer-Trainings im Winter",p=>p.log.filter(l=>l.w==="in"&&[10,11,0,1,2].includes(new Date(l.t).getMonth())).length>=10],
+["sum","Sonnen-Kicker","10 Trainings draußen",p=>p.log.filter(l=>l.w==="out").length>=10],
+["early","Frühaufsteher","Training vor 8 Uhr",p=>p.log.some(l=>new Date(l.t).getHours()<8)],
+["star","Perfektionist","20 mal drei Sterne",p=>p.log.filter(l=>l.s===3).length>=20],
+["weak","Beidfüßer","5 mal schwacher Fuß",p=>p.log.filter(l=>["p4","z4","d10","z16","p9"].includes(l.e)).length>=5],
+["cat","Katze im Tor","10 Torwart-Trainings",p=>p.log.filter(l=>l.c==="tw").length>=10],
+["kopf","Kopfball-Ungeheuer","10 Kopfball-Trainings",p=>p.log.filter(l=>l.c==="kopf").length>=10],
+["aus","Dauerläufer","10 Ausdauer-Trainings",p=>p.log.filter(l=>l.c==="aus").length>=10],
+["t250","Trainingslegende","250 Trainings",p=>p.log.length>=250],
+["s30","Eiserner Wille","30 Tage hintereinander",p=>streak(p)>=30],
+["test1","Testpilot","Ersten Monatstest gemacht (6 Tests)",p=>Object.values(p.tests||{}).some(m=>Object.keys(m).length>=6)],
+["test3","Messprofi","In 3 Monaten getestet",p=>Object.keys(p.tests||{}).length>=3],
+["test12","Jahres-Check","In 12 Monaten getestet",p=>Object.keys(p.tests||{}).length>=12],
+["impr","Verbesserer","5 mal im Test besser geworden",p=>improvements(p)>=5],
+["impr20","Raketenmodus","20 mal im Test besser geworden",p=>improvements(p)>=20]];
+const checkBadges=p=>{const n=BADGES.filter(b=>!p.badges.includes(b[0])&&b[3](p));n.forEach(b=>p.badges.push(b[0]));return n};
+const badgeSvg=(i,col)=>'<svg viewBox="0 0 60 60"><path d="M30 3l22 9v17c0 14-10 23-22 28C18 52 8 43 8 29V12z" fill="'+col+'" stroke="#fff" stroke-width="3"/><g transform="translate(18 17) scale(1)" fill="none" stroke="#1b1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+[IC.star,IC.fire,IC.cup,IC.ball,IC.speed,IC.ziel][i%6]+'</g></svg>';
+/* Sound */
+let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}return AC};
+function tone(f,d,type,vol,when){const a=ac();if(!a||!S.sound)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(vol||.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+const beep=()=>tone(880,.15,"square",.15);
+function whistle(long){const a=ac();if(!a||!S.sound)return;const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.frequency.value=2900;l.frequency.value=32;lg.gain.value=180;l.connect(lg).connect(o.frequency);const d=long?.9:.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.03);g.gain.setValueAtTime(.22,t+d-.05);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d)}
+function cheer(){const a=ac();if(!a||!S.sound)return;const len=a.sampleRate*2.4,b=a.createBuffer(1,len,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=b;f.type="bandpass";f.frequency.value=1100;f.Q.value=.6;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);s.connect(f).connect(g).connect(a.destination);s.start(t);[523,659,784,1047].forEach((n,i)=>tone(n,.25,"triangle",.18,i*.12))}
+function speak(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="de-DE";u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.id="cf";document.body.appendChild(c);const x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight;const cols=["#ffd60a","#ffffff","#ff5a4e","#7bdff2","#9ef01a"];const ps=Array.from({length:160},()=>({x:W/2,y:H*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,r:Math.random()*6+4,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));let f=0;(function fr(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<150)requestAnimationFrame(fr);else c.remove()})()}
+/* Views */
+let V={s:"home"};try{const v=JSON.parse(sessionStorage.getItem("fbt-view"));if(v&&P(v.p))V=v;sessionStorage.removeItem("fbt-view")}catch(e){}
+let R=null,TM=null;
+const jersey=p=>'<svg class="jer" viewBox="0 0 100 100"><path d="M30 12L42 7Q50 16 58 7L70 12 92 30 80 44 72 37V93H28V37L20 44 8 30Z" fill="'+esc(p.col)+'" stroke="rgba(0,0,0,.35)" stroke-width="2"/><text x="50" y="72" text-anchor="middle" font-family="Bungee" font-size="30" fill="'+(["#ffffff","#facc15"].includes(p.col)?"#111":"#fff")+'">'+esc(p.num)+'</text></svg>';
+function testsOpen(p){const m=(p.tests||{})[monKey()]||{},av=tAvail();return av.filter(t=>m[t.id]==null).length}
+function card(p,act){const ab=["BAL","DRI","PAS","SCH","ZIE","TEM","KOO","TOR","KOP","AUS"];
+ return '<'+(act?'button data-a="pick" data-id="'+p.id+'"':'div')+' class="pc t'+tier(p)+' pop">'+(act&&testsOpen(p)?'<span class="due">Test fällig!</span>':"")+'<div class="rt">'+rating(p)+'</div><div class="rk">'+RANKS[rankI(p)][1]+'</div>'+jersey(p)+'<div class="nm">'+esc(p.name)+'</div><div class="st">'+CATS.map((c,i)=>'<span><b>'+catRt(p.xp[c.id])+'</b>'+ab[i]+'</span>').join("")+'</div></'+(act?'button':'div')+'>'}
+const backBtn=(a,l)=>'<button data-a="'+a+'" aria-label="Zurück">'+svg(IC.back)+' '+(l||"Zurück")+'</button>';
+const seasonChip=()=>season()==="winter"?'<span class="chip">'+svg(IC.snow)+' Winter: nur drinnen</span>':'<span class="chip">'+svg(IC.sun)+' Sommer: drinnen und draußen</span>';
+function vHome(){return '<div class="wrap"><div class="top"><div class="sp"><h1>Fußball-Akademie</h1><div class="muted">Wer trainiert heute? Tipp auf deine Karte!</div></div>'+seasonChip()+'</div><div class="cards">'+S.players.map(p=>card(p,1)).join("")+'</div><div class="top" style="margin-top:34px"><span class="sp">'+(backupDue()?'<span class="small muted">Eltern: Zeit für eine Sicherung (Elternbereich)</span>':"")+'</span><button data-a="gate">'+svg(IC.lock)+' Elternbereich</button></div></div>'}
+function vDash(){const p=P(V.p),m=mission(p),x=totalXP(p),ri=rankI(p),nx=RANKS[ri+1],st=streak(p),d=days(p),now=new Date();
+ const cal=Array.from({length:14},(_,i)=>{const t=new Date(now);t.setDate(now.getDate()-13+i);return '<i class="'+(d.has(dayKey(t))?"on":"")+'" title="'+dayKey(t)+'">'+t.getDate()+'</i>'}).join("");
+ const got=BADGES.filter(b=>p.badges.includes(b[0]));
+ return '<div class="wrap"><div class="top">'+backBtn("home","Spieler")+'<span class="sp"></span>'+seasonChip()+'</div><div class="cols">'+card(p,0)+
+ '<div style="display:grid;gap:16px"><div><h1>Hallo '+esc(p.name)+'!</h1><div class="muted">'+(st?"Du trainierst schon "+st+" Tag"+(st>1?"e":"")+" am Stück. Weiter so!":"Heute ist ein super Tag zum Trainieren.")+'</div></div>'+
+ '<div class="panel"><div class="top" style="margin:0 0 8px"><b class="sp">'+RANKS[ri][1]+' · '+x+' XP</b><span class="chip">'+svg(IC.fire)+' '+st+'</span></div><div class="bar"><i style="width:'+(nx?Math.round((x-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):100)+'%"></i></div><div class="small muted" style="margin-top:6px">'+(nx?"Noch "+(nx[0]-x)+" XP bis "+nx[1]:"Höchster Rang erreicht!")+'</div></div>'+
+ '<div class="panel" style="box-shadow:inset 0 0 0 3px '+(testsOpen(p)?"var(--red)":"var(--yel)")+'"><div class="top" style="margin:0"><span class="sp"><h3>Monatstest '+monName(monKey())+'</h3><span class="small muted">'+(()=>{const m=p.tests[monKey()]||{},av=tAvail(),dn=av.filter(t=>m[t.id]!=null).length;return dn+" von "+av.length+" Tests erledigt"+(dn<av.length?" – miss dich und vergleich dich mit dem letzten Monat!":" – super, alles gemessen!")})()+'</span></span><button class="big" data-a="tests">'+svg(IC.test)+' Zum Test</button></div></div>'+
+ '<div class="panel"><h3>Mission des Tages <span class="chip">'+m.done.length+'/3</span></h3><div class="small muted" style="margin:4px 0 10px">Schaff alle drei für 50 Bonus-XP!</div><div style="display:grid;gap:8px">'+m.ids.map(id=>{const e=EXI[id];return exBtn(e,p,m.done.includes(id))}).join("")+'</div></div></div></div>'+
+ '<h2 style="margin:30px 0 14px">Was willst du verbessern?</h2><div class="grid">'+CATS.map(c=>{const v=p.xp[c.id]||0,n=avail().filter(e=>e.c===c.id).length;return '<button class="tile" data-a="cat" data-c="'+c.id+'"><span class="hd"><span class="ico" style="background:'+c.col+'">'+svg(IC[c.id],"ic")+'</span><span><h3>'+c.n+'</h3><span class="small muted">'+c.d+'</span></span></span><span class="top" style="margin:auto 0 0"><b class="sp">Level '+catLvl(v)+'</b><span class="small muted">'+n+' Übungen</span></span><span class="bar"><i style="width:'+(v%100)+'%;background:'+c.col+'"></i></span></button>'}).join("")+'</div>'+
+ '<div class="grid" style="margin-top:22px"><div class="panel"><h3 style="margin-bottom:10px">Die letzten 14 Tage</h3><div class="cal">'+cal+'</div></div><div class="panel"><h3 style="margin-bottom:10px">Abzeichen '+got.length+'/'+BADGES.length+'</h3><div class="small muted">'+(got.length?got.map(b=>esc(b[1])).join(" · "):"Noch keins – starte dein erstes Training!")+'</div></div></div>'+
+ '<div class="top" style="margin-top:22px"><button class="big" data-a="stats">'+svg(IC.stat)+' Statistik, Rekorde und Abzeichen</button></div></div>'}
+function exBtn(e,p,done){const b=p.best[e.id],c=CAT[e.c];return '<button class="ex" data-a="ex" data-e="'+e.id+'"><span class="ico" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:'+(done?"#9ef01a":c.col)+';color:#1b1400">'+svg(done?'<path d="M5 12l5 5 9-10"/>':IC[e.c])+'</span><span><b>'+esc(e.n)+'</b><br><span class="small muted">'+GOAL(e)+(b!=null?" · Rekord: "+b+" "+esc(e.u):"")+'</span></span><span><span class="dots" title="Schwierigkeit">'+"●".repeat(e.l)+"○".repeat(3-e.l)+'</span><br><span class="small muted">'+(e.w==="out"?"draußen":"drinnen")+'</span></span></button>'}
+function vCat(){const p=P(V.p),c=CAT[V.c],f=V.f||"alle";let list=avail().filter(e=>e.c===c.id);if(f!=="alle")list=list.filter(e=>f==="in"?e.w==="in":e.w==="out");
+ return '<div class="wrap"><div class="top">'+backBtn("dash")+'<span class="sp"></span>'+seasonChip()+'</div><div class="top"><span class="ico" style="width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:'+c.col+';color:#1b1400">'+svg(IC[c.id],"ic")+'</span><div class="sp"><h1>'+c.n+'</h1><div class="muted">Level '+catLvl(p.xp[c.id])+' · '+(p.xp[c.id]||0)+' XP · '+c.d+'</div></div></div>'+
+ (season()==="sommer"?'<div class="top">'+["alle","in","out"].map(k=>'<button data-a="filt" data-f="'+k+'" style="'+(f===k?"background:var(--yel);color:#1b1400":"")+'">'+({alle:"Alle",in:"Drinnen",out:"Draußen"})[k]+'</button>').join("")+'</div>':'<div class="tip" style="margin-bottom:16px">Zimmer-Modus: Platz freiräumen, nur mit Softball oder Sockenball schießen, Hallenschuhe oder barfuß.</div>')+
+ '<div style="display:grid;gap:10px">'+(list.length?list.map(e=>exBtn(e,p,false)).join(""):'<div class="panel">Hier gibt es gerade keine Übungen.</div>')+'</div><p class="small muted">● = leicht · ●● = mittel · ●●● = für Profis</p></div>'}
+function vEx(){const e=EXI[V.e],c=CAT[e.c],p=P(V.p),b=p.best[e.id];
+ return '<div class="wrap" style="max-width:760px"><div class="top">'+backBtn("cat")+'<span class="sp"></span><button data-a="say">'+svg(IC.speak)+' Vorlesen</button></div><span class="chip" style="background:'+c.col+';color:#1b1400">'+c.n+'</span><h1 style="margin:10px 0 6px">'+esc(e.n)+'</h1><div class="disp" style="font-size:20px;color:var(--yel)">'+GOAL(e)+'</div>'+(b!=null?'<div class="muted" style="margin-top:4px">Dein Rekord: '+b+' '+esc(e.u)+'</div>':"")+
+ '<div class="panel" style="margin:18px 0"><h3 style="margin-bottom:8px">Das brauchst du</h3><div class="top" style="margin:0">'+e.eq.map(q=>'<span class="chip">'+esc(q)+'</span>').join("")+'</div></div><ol class="steps">'+e.st.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol><p class="tip" style="margin:20px 0">Trainer-Tipp: '+esc(e.tip)+'</p><button class="big" style="width:100%" data-a="go">Los geht’s!</button></div>'}
+const fmt=s=>s.toFixed(1).replace(".",",");
+const mmss=s=>s>=60?Math.floor(s/60)+":"+pad(s%60):String(s);
+function vRun(){const e=R.ex;let mid="";
+ if(R.ph==="cd")mid='<div class="ring"><div class="num pop" id="tn">'+R.cd+'</div></div><div class="disp" style="font-size:26px">Mach dich bereit!</div>';
+ else if(["zeit","zaehl","reaktion"].includes(e.t))mid='<div class="ring" id="rg"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" stroke="rgba(0,0,0,.35)" stroke-width="18" fill="none"/><circle id="rc" cx="100" cy="100" r="88" stroke="var(--yel)" stroke-width="18" fill="none" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0"/></svg><div class="num" id="tn">'+mmss(e.a)+'</div></div><div class="disp" style="font-size:22px" id="tl">'+(e.t==="zaehl"?"Zähl im Kopf mit!":e.t==="reaktion"?"Warte auf den Pfiff …":"Durchhalten!")+'</div><div class="top" style="justify-content:center"><button data-a="pause">'+(R.pz?"Weiter":"Pause")+'</button><button data-a="stop">Abbrechen</button></div>';
+ else if(e.t==="stopp")mid='<div class="disp" id="tn" style="font-size:clamp(64px,18vw,120px)">0,0</div><button class="tap" data-a="lap">STOPP</button><button data-a="stop">Abbrechen</button>';
+ else if(e.t==="wdh")mid='<div class="disp" style="font-size:clamp(64px,18vw,120px)">'+R.n+' / '+e.a+'</div><button class="tap" data-a="rep">+1</button><div class="small muted">Tippe nach jeder Wiederholung</div><button data-a="stop">Abbrechen</button>';
+ else if(e.t==="treffer")mid='<div class="shots">'+Array.from({length:e.a},(_,i)=>'<i class="'+(R.sh[i]===1?"h":R.sh[i]===0?"m":"")+'"></i>').join("")+'</div><div class="disp" style="font-size:24px">Versuch '+Math.min(R.sh.length+1,e.a)+' von '+e.a+'</div><div class="top" style="justify-content:center"><button class="tap" style="width:min(40vw,170px);font-size:28px" data-a="hit" data-v="1">Treffer</button><button class="tap" style="width:min(40vw,170px);font-size:28px;background:var(--red);box-shadow:0 12px 0 #a32b22;color:#fff" data-a="hit" data-v="0">Daneben</button></div><button data-a="undo">Rückgängig</button>';
+ return '<div class="wrap"><div class="top"><h2 class="sp">'+esc(e.n)+'</h2></div><div class="stage" id="stg">'+mid+'</div></div>'}
+function vRes(){if(R.T)return vTres();const e=R.ex,ask=["zaehl","rekord"].includes(e.t);
+ return '<div class="wrap" style="max-width:640px"><div class="stage"><h1 class="pop">'+(e.t==="stopp"?fmt(R.val)+" Sekunden!":e.t==="treffer"?R.val+" von "+e.a+" Treffern!":"Geschafft!")+'</h1>'+
+ (ask?'<div class="disp" style="font-size:22px">Wie viele '+esc(e.u)+' hast du geschafft?</div><div class="step"><button data-a="adj" data-v="-5">−5</button><button data-a="adj" data-v="-1">−1</button><b>'+R.val+'</b><button data-a="adj" data-v="1">+1</button><button data-a="adj" data-v="5">+5</button></div>':"")+
+ '<div class="disp" style="font-size:22px">Wie gut hat es geklappt?</div><div class="stars top" style="justify-content:center">'+[1,2,3].map(i=>'<button aria-label="'+i+' Sterne" data-a="star" data-v="'+i+'" class="'+(R.s>=i?"on":"")+'">★</button>').join("")+'</div><button class="big" data-a="fin"'+(R.s?"":" disabled style=\"opacity:.4\"")+'>Training abschließen</button></div></div>'}
+function vRew(){const w=R.rew,p=P(V.p);return '<div class="wrap" style="max-width:640px"><div class="stage"><div class="disp pop" style="font-size:clamp(48px,14vw,96px);color:var(--yel)">+'+w.xp+' XP</div>'+(w.msg?'<h2 class="pop">'+esc(w.msg)+'</h2>':"")+(w.rec?'<h2 class="pop">Neuer Rekord: '+w.rec+'!</h2>':"")+(w.mis?'<h2 class="pop">Tagesmission geschafft! +50 XP</h2>':"")+(w.lvl?'<h2 class="pop">'+esc(CAT[R.ex.c].n)+' jetzt Level '+w.lvl+'!</h2>':"")+(w.rank?'<h2 class="pop">Neuer Rang: '+esc(w.rank)+'!</h2>':"")+
+ (w.bad.length?'<div class="badges" style="width:100%">'+w.bad.map(b=>'<div class="bd pop">'+badgeSvg(BADGES.findIndex(x=>x[0]===b[0]),"#ffd60a")+esc(b[1])+'</div>').join("")+'</div>':"")+'<div style="width:min(100%,280px)">'+card(p,0)+'</div><button class="big" data-a="next">Weiter</button></div></div>'}
+function spark(t,h,W,H){if(!h.length)return "";const vs=h.map(x=>x[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1,n=h.length;
+ const pts=h.map((x,i)=>[n===1?W/2:12+i*(W-24)/(n-1),t.dir>0?H-14-(x[1]-mn)/rg*(H-28):14+(x[1]-mn)/rg*(H-28)]);
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Verlauf"><polyline points="'+pts.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")+'" fill="none" stroke="var(--yel)" stroke-width="3" stroke-linejoin="round"/>'+pts.map((q,i)=>'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4.5" fill="var(--yel)"/>'+(W>200?'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]<26?q[1]+18:q[1]-9).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">'+(t.u==="s"?fmt(h[i][1]):h[i][1])+'</text>':"")).join("")+'</svg>'}
+function trend(t,h){if(h.length<2)return '<span class="small muted">Erste Messung</span>';const d=(h[h.length-1][1]-h[h.length-2][1]),g=d*t.dir>0;if(!d)return '<span class="chip">gleich</span>';return '<span class="chip" style="background:'+(g?"#9ef01a":"var(--red)")+';color:'+(g?"#1b1400":"#fff")+'">'+(g?"▲ besser ":"▼ ")+(d>0?"+":"−")+(t.u==="s"?fmt(Math.abs(d)):Math.abs(d))+" "+esc(t.u)+'</span>'}
+function vTests(){const p=P(V.p),mk=monKey(),m=p.tests[mk]||{};
+ return '<div class="wrap"><div class="top">'+backBtn("dash")+'<span class="sp"></span>'+seasonChip()+'</div><h1>Monatstest '+monName(mk)+'</h1><p class="muted" style="margin:6px 0 16px">Einmal im Monat dieselben Tests mit genau demselben Aufbau – so siehst du schwarz auf weiß, wie viel besser du wirst. Ein Erwachsener hilft beim Messen. Jeder Test bringt beim ersten Mal im Monat 40 XP.</p>'+
+ '<div class="grid">'+TESTS.map(t=>{const h=tHist(p,t.id),ok=season()==="sommer"||t.w==="in",c=CAT[t.c];return '<button class="tile" data-a="tdet" data-t="'+t.id+'" style="'+(ok?"":"opacity:.5")+'"><span class="hd"><span class="ico" style="background:'+c.col+'">'+svg(IC[t.c])+'</span><span><h3>'+esc(t.n)+'</h3><span class="small muted">'+c.n+' · '+(t.dir>0?"mehr ist besser":"schneller ist besser")+(ok?"":" · erst im Sommer")+'</span></span></span>'+spark(t,h.slice(-12),240,60)+'<span class="top" style="margin:auto 0 0"><b class="sp">'+(m[t.id]!=null?"Diesen Monat: "+tVal(t,m[t.id]):"Noch offen")+'</b>'+trend(t,h)+'</span></button>'}).join("")+'</div></div>'}
+function vTdet(){const p=P(V.p),t=TI[V.t],h=tHist(p,t.id),ok=season()==="sommer"||t.w==="in",best=h.length?h.map(x=>x[1]).reduce((a,b)=>(b-a)*t.dir>0?b:a):null;
+ return '<div class="wrap" style="max-width:760px"><div class="top">'+backBtn("tests")+'<span class="sp"></span><button data-a="tsay">'+svg(IC.speak)+' Vorlesen</button></div><span class="chip">'+CAT[t.c].n+' · '+(t.w==="out"?"draußen":"drinnen")+'</span><h1 style="margin:10px 0 6px">'+esc(t.n)+'</h1><div class="muted">'+(t.dir>0?"Mehr ist besser":"Schneller ist besser")+' · '+(t.tries>1?t.tries+" Versuche, der beste zählt":"1 Versuch")+(best!=null?" · Bestwert: "+tVal(t,best):"")+'</div>'+
+ '<div class="panel" style="margin:18px 0"><h3 style="margin-bottom:8px">Aufbau – jedes Mal genau gleich!</h3><ol class="steps">'+t.set.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div><h3 style="margin-bottom:10px">So läuft der Test</h3><ol class="steps">'+t.rul.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>'+
+ (h.length?'<div class="panel" style="margin-top:20px"><h3>Dein Verlauf <span class="small muted">(oben = besser)</span></h3>'+spark(t,h.slice(-12),600,170)+'<table><tr><th>Monat</th><th style="text-align:right">Ergebnis</th></tr>'+h.slice().reverse().map(x=>'<tr><td>'+monName(x[0])+'</td><td class="n">'+tVal(t,x[1])+'</td></tr>').join("")+'</table></div>':"")+
+ '<div style="margin-top:20px">'+(ok?'<button class="big" style="width:100%" data-a="tgo">Test starten</button>':'<div class="tip">Dieser Test findet draußen statt – im Sommer geht es wieder los.</div>')+'</div></div>'}
+function tStart(t,att){const ex={id:t.id,c:t.c,n:t.n,w:t.w,l:2,t:t.m==="mess"?"rekord":t.m,a:t.a||10,u:t.u,eq:[],st:[],tip:""};startRun(ex);R.T=t;R.att=att||[];if(V.s==="res")render()}
+function vTres(){const t=R.T,step=t.u==="s"?.1:1,big=t.u==="cm"?10:5,canAdj=t.m!=="treffer";const best=R.att.length?R.att.reduce((a,b)=>(b-a)*t.dir>0?b:a):null;
+ return '<div class="wrap" style="max-width:640px"><div class="stage"><h2>'+esc(t.n)+'</h2><div class="muted">Versuch '+(R.att.length+1)+' von '+t.tries+'</div>'+
+ (canAdj?'<div class="step"><button data-a="tadj" data-v="'+(-big)+'">−'+big+'</button><button data-a="tadj" data-v="'+(-step)+'">−'+String(step).replace(".",",")+'</button><b>'+(t.u==="s"?fmt(R.val):R.val)+'</b><button data-a="tadj" data-v="'+step+'">+'+String(step).replace(".",",")+'</button><button data-a="tadj" data-v="'+big+'">+'+big+'</button></div><div class="muted">'+esc(t.u)+(t.m==="stopp"?" – mit den Knöpfen kannst du die Zeit korrigieren":"")+'</div>':'<h1>'+R.val+' '+esc(t.u)+'</h1>')+
+ (t.id==="T4"?'<button data-a="tadj" data-v="1">+1 s Strafe (Becher umgefallen)</button>':"")+
+ (R.att.length?'<div class="panel" style="width:100%"><b>Bisher:</b> '+R.att.map((v,i)=>"Versuch "+(i+1)+": "+tVal(t,v)).join(" · ")+'</div>':"")+
+ '<div class="top" style="justify-content:center">'+(R.att.length+1<t.tries?'<button data-a="tagain">Eintragen und nächster Versuch</button>':"")+'<button class="big" data-a="tsave">Ergebnis speichern</button></div><div class="small muted">Gespeichert wird der beste Versuch'+(best!=null?" (bisher "+tVal(t,best)+")":"")+'.</div></div></div>'}
+function tSave(){const p=P(V.p),t=R.T,mk=monKey();const all=R.att.concat([+(t.u==="s"?R.val.toFixed(1):R.val)]);const v=all.reduce((a,b)=>(b-a)*t.dir>0?b:a);
+ const h=tHist(p,t.id).filter(x=>x[0]!==mk),prev=h.length?h[h.length-1][1]:null;p.tests[mk]=p.tests[mk]||{};const first=p.tests[mk][t.id]==null,old=p.tests[mk][t.id];
+ if(first||(v-old)*t.dir>0)p.tests[mk][t.id]=v;const xp=first?40:0;if(xp)p.xp[t.c]=(p.xp[t.c]||0)+xp;
+ const bad=checkBadges(p);let msg=prev==null?"Erste Messung: "+tVal(t,v):(v-prev)*t.dir>0?"Besser als letztes Mal ("+tVal(t,prev)+")!":v===prev?"Genauso gut wie letztes Mal.":"Letztes Mal: "+tVal(t,prev)+" – nächsten Monat holst du dir das zurück!";
+ R.rew={xp:xp,rec:"",mis:false,bad:bad,lvl:0,rank:"",msg:tVal(t,v)+" – "+msg};save();V.s="rew";render();cheer();confetti()}
+function vStats(){const p=P(V.p),recs=Object.entries(p.best).filter(([k])=>EXI[k]);
+ return '<div class="wrap"><div class="top">'+backBtn("dash")+'</div><h1 style="margin-bottom:16px">Statistik von '+esc(p.name)+'</h1><div class="grid"><div class="panel"><div class="disp" style="font-size:40px">'+p.log.length+'</div>Trainings</div><div class="panel"><div class="disp" style="font-size:40px">'+totalXP(p)+'</div>XP gesamt</div><div class="panel"><div class="disp" style="font-size:40px">'+streak(p)+'</div>Tage Serie</div><div class="panel"><div class="disp" style="font-size:40px">'+p.misDone+'</div>Missionen</div></div>'+
+ '<h2 style="margin:28px 0 12px">Bereiche</h2><div class="panel" style="display:grid;gap:12px">'+CATS.map(c=>{const v=p.xp[c.id]||0;return '<div><div class="top" style="margin:0 0 4px"><b class="sp">'+c.n+'</b><span>Level '+catLvl(v)+' · Wertung '+catRt(v)+'</span></div><div class="bar"><i style="width:'+catRt(v)+'%;background:'+c.col+'"></i></div></div>'}).join("")+'</div>'+
+ '<h2 style="margin:28px 0 12px">Abzeichen</h2><div class="badges">'+BADGES.map((b,i)=>'<div class="bd '+(p.badges.includes(b[0])?"":"off")+'">'+badgeSvg(i,CATS[i%CATS.length].col)+esc(b[1])+'<div class="small muted">'+esc(b[2])+'</div></div>').join("")+'</div>'+
+ '<h2 style="margin:28px 0 12px">Rekorde</h2><div class="panel">'+(recs.length?'<table><tr><th>Übung</th><th>Bereich</th><th style="text-align:right">Rekord</th></tr>'+recs.map(([k,v])=>'<tr><td>'+esc(EXI[k].n)+'</td><td>'+CAT[EXI[k].c].n+'</td><td class="n">'+(EXI[k].t==="stopp"?fmt(v):v)+' '+esc(EXI[k].u)+'</td></tr>').join("")+'</table>':"Noch keine Rekorde.")+'</div>'+
+ '<h2 style="margin:28px 0 12px">Letzte Trainings</h2><div class="panel">'+(p.log.length?'<table>'+p.log.slice(-20).reverse().map(l=>{const e=EXI[l.e],d=new Date(l.t);return '<tr><td>'+d.getDate()+'.'+(d.getMonth()+1)+'.</td><td>'+esc(e?e.n:"?")+'</td><td>'+"★".repeat(l.s)+'</td><td class="n">+'+l.x+' XP</td></tr>'}).join("")+'</table>':"Noch kein Training.")+'</div></div>'}
+function vParent(){return '<div class="wrap" style="max-width:820px"><div class="top"><button data-a="savep">'+svg(IC.back)+' Fertig</button></div><h1 style="margin-bottom:16px">Elternbereich</h1>'+
+ '<div class="panel" style="display:grid;gap:12px"><h3>Saison</h3><div class="top" style="margin:0">'+[["auto","Automatisch (Apr–Sep Sommer)"],["winter","Winter: nur drinnen"],["sommer","Sommer: auch draußen"]].map(([k,l])=>'<button data-a="sea" data-v="'+k+'" style="'+(S.season===k?"background:var(--yel);color:#1b1400":"")+'">'+l+'</button>').join("")+'</div><h3>Ton</h3><div class="top" style="margin:0"><button data-a="snd">'+(S.sound?"Ton ist an":"Ton ist aus")+'</button></div><div class="small muted">App-Version '+APP_VERSION+'</div></div>'+
+ '<h2 style="margin:24px 0 12px">Sicherung</h2><div class="panel" style="display:grid;gap:12px"><div>Der Fortschritt ist nur auf diesem Gerät gespeichert. Lade regelmäßig eine Sicherung herunter (z. B. nach jedem Monatstest) und heb sie z. B. in der Cloud auf.</div><div class="small muted">Letzte Sicherung: '+(S.lastBackup?new Date(S.lastBackup).toLocaleDateString("de-AT"):"noch nie")+(PERSIST?" · Dauerhafter Speicher aktiv":"")+'</div><div class="top" style="margin:0"><button class="big" data-a="bkdl">Sicherung herunterladen</button><button data-a="bkcp">Als Text kopieren</button><label class="chip" style="min-height:48px;padding:0 18px;cursor:pointer;font-size:17px;font-weight:900;border-radius:16px">Sicherung laden<input type="file" accept=".json,application/json" id="bkfile" style="display:none"></label><button data-a="bkpaste">Text einfügen</button></div></div>'+
+ '<h2 style="margin:24px 0 12px">Spieler</h2><div style="display:grid;gap:14px">'+S.players.map(p=>'<div class="panel" style="display:grid;gap:10px"><div class="row"><label>Name<input data-k="name" data-id="'+p.id+'" value="'+esc(p.name)+'" maxlength="14"></label><label>Alter<input data-k="age" data-id="'+p.id+'" type="number" min="4" max="16" value="'+esc(p.age)+'"></label><label>Rückennummer<input data-k="num" data-id="'+p.id+'" type="number" min="1" max="99" value="'+esc(p.num)+'"></label></div><div class="top" style="margin:0">'+COLORS.map(c=>'<button class="sw '+(p.col===c?"on":"")+'" style="background:'+c+'" aria-label="Trikotfarbe" data-a="col" data-id="'+p.id+'" data-v="'+c+'"></button>').join("")+'<span class="sp"></span><button data-a="rst" data-id="'+p.id+'">Fortschritt löschen</button><button data-a="del" data-id="'+p.id+'">Spieler entfernen</button></div><div class="small muted">'+p.log.length+' Trainings · '+totalXP(p)+' XP</div></div>').join("")+'</div><div class="top" style="margin-top:16px"><button class="big" data-a="add">+ Spieler hinzufügen</button><button data-a="savep">Speichern</button></div></div>'}
+function render(){const f={home:vHome,dash:vDash,cat:vCat,ex:vEx,run:vRun,res:vRes,rew:vRew,stats:vStats,par:vParent,tests:vTests,tdet:vTdet}[V.s]||vHome;$("#app").innerHTML=f();scrollTo(0,0)}
+function modal(h){const m=document.createElement("div");m.className="modal";m.innerHTML='<div class="panel pop">'+h+'</div>';document.body.appendChild(m);return m}
+function remind(p){const open=testsOpen(p);if(!open)return;const dk="fbt-rem-"+p.id+"-"+dayKey();try{if(localStorage.getItem(dk))return}catch(e){}
+ const mk=monKey(),av=tAvail().length,now=new Date(),left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate();
+ const prevK=Object.keys(p.tests||{}).filter(k=>k<mk).sort().pop();
+ const txt=(open===av?"Dein Monatstest für "+MON[now.getMonth()]+" ist fällig!":"Im "+MON[now.getMonth()]+" fehlen dir noch "+open+" von "+av+" Tests.")+" "+(prevK?"Schlag deine Werte vom "+MON[+prevK.split("-")[1]-1]+"!":"Das wird deine allererste Messung.")+" Mach den Test zusammen mit Mama oder Papa.";
+ const m=modal('<div class="ico" style="width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--yel);color:#1b1400;margin-bottom:12px">'+svg(IC.test)+'</div><h2>Monatstest fällig!</h2><p style="font-size:19px;font-weight:800">'+esc(txt)+'</p><p class="muted">'+(left?"Noch "+left+" Tag"+(left>1?"e":"")+" in diesem Monat.":"Heute ist der letzte Tag in diesem Monat!")+'</p><div class="top" style="margin:16px 0 0"><button class="big" data-g>Jetzt testen</button><button data-l>Später</button><button data-s aria-label="Vorlesen">'+svg(IC.speak)+'</button></div>');
+ m.querySelector("[data-g]").onclick=()=>{m.remove();V={s:"tests",p:p.id};render()};
+ m.querySelector("[data-l]").onclick=()=>{try{localStorage.setItem(dk,"1")}catch(e){}m.remove()};
+ m.querySelector("[data-s]").onclick=()=>speak("Monatstest fällig! "+txt)}
+/* Runner */
+function clearT(){clearInterval(TM);TM=null}
+function startRun(e){clearT();R={ex:e,ph:"cd",cd:3,n:0,sh:[],val:0,s:0,pz:false,pa:0};V.s="run";
+ if(e.t==="rekord"){V.s="res";render();return}
+ if(e.t==="wdh"||e.t==="treffer"){R.ph="go";render();return}
+ render();beep();TM=setInterval(()=>{R.cd--;if(R.cd>0){beep();$("#tn").textContent=R.cd}else{clearT();whistle();R.ph="go";R.t0=Date.now();R.nx=R.t0+2500+Math.random()*4000;render();TM=setInterval(tick,100)}},850)}
+function tick(){const e=R.ex,now=Date.now();if(R.pz)return;const el=(now-R.t0-R.pa)/1000;
+ if(e.t==="stopp"){$("#tn").textContent=fmt(el);if(R.T&&R.T.id==="T10"&&el>=60){clearT();whistle(1);R.val=60;V.s="res";render()}return}
+ const left=Math.max(0,e.a-el),sec=Math.ceil(left);if(sec!==R.ls){R.ls=sec;$("#tn").textContent=mmss(sec);if(sec<=3&&sec>0)beep()}
+ $("#rc").setAttribute("stroke-dashoffset",(553*(1-left/e.a)).toFixed(1));
+ if(e.t==="reaktion"&&now>=R.nx&&left>1.5){whistle();R.n++;const s=$("#stg");s.classList.remove("flash");void s.offsetWidth;s.classList.add("flash");$("#tl").textContent="LOS! Sprint!";R.nx=now+3500+Math.random()*4500;setTimeout(()=>{const t=$("#tl");if(t)t.textContent="Zurück auf den Bauch …"},1600)}
+ if(left<=0){clearT();whistle(1);R.val=R.T?0:e.t==="zaehl"?(R.ex.id in P(V.p).best?P(V.p).best[R.ex.id]:0):0;V.s="res";render()}}
+function finish(){const p=P(V.p),e=R.ex,m=mission(p),r0=rankI(p),l0=catLvl(p.xp[e.c]);let xp=10+5*e.l+R.s*5,rec=null,mis=false;
+ if(e.t==="wdh")R.val=R.n;
+ if(HASREC(e.t)&&(e.t!=="zaehl"&&e.t!=="rekord"||R.val>0)){const b=p.best[e.id],better=b==null||(e.t==="stopp"?R.val<b:R.val>b);if(better&&(e.t!=="treffer"||R.val>0)){if(b!=null)xp+=20;p.best[e.id]=R.val;rec=(e.t==="stopp"?fmt(R.val):R.val)+" "+e.u}}
+ if(m.ids.includes(e.id)&&!m.done.includes(e.id)){m.done.push(e.id);if(m.done.length===m.ids.length){xp+=50;p.misDone++;mis=true}}
+ p.xp[e.c]=(p.xp[e.c]||0)+xp;p.log.push({t:Date.now(),e:e.id,c:e.c,x:xp,v:R.val,s:R.s,w:e.w});if(p.log.length>600)p.log=p.log.slice(-600);
+ const bad=checkBadges(p);const l1=catLvl(p.xp[e.c]),r1=rankI(p);
+ R.rew={xp:xp,rec:rec,mis:mis,bad:bad,lvl:l1>l0?l1:0,rank:r1>r0?RANKS[r1][1]:""};save();V.s="rew";render();cheer();confetti()}
+/* Events */
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,d=b.dataset;ac();
+ switch(a){
+ case "pick":V={s:"dash",p:d.id};render();remind(P(d.id));break;
+ case "home":clearT();V={s:"home"};render();break;
+ case "dash":clearT();V={s:"dash",p:V.p};render();break;
+ case "cat":clearT();if(d.c)V.c=d.c;V.f=V.f||"alle";V.s="cat";if(!V.c)V.s="dash";render();break;
+ case "filt":V.f=d.f;render();break;
+ case "ex":V.e=d.e;V.c=EXI[d.e].c;V.s="ex";render();break;
+ case "say":{const e=EXI[V.e];speak(e.n+". "+GOAL(e)+". Du brauchst: "+e.eq.join(", ")+". "+e.st.join(" ")+" Trainer-Tipp: "+e.tip);break}
+ case "go":startRun(EXI[V.e]);break;
+ case "stats":V.s="stats";render();break;
+ case "pause":R.pz=!R.pz;if(R.pz)R.pst=Date.now();else{R.pa+=Date.now()-R.pst}b.textContent=R.pz?"Weiter":"Pause";break;
+ case "stop":clearT();V.s=R&&R.T?"tdet":"ex";render();break;
+ case "lap":clearT();whistle(1);R.val=Math.round((Date.now()-R.t0-R.pa)/100)/10;V.s="res";render();break;
+ case "rep":R.n++;tone(600+R.n*40,.12,"triangle",.2);if(R.n>=R.ex.a){R.val=R.n;whistle(1);V.s="res"}render();break;
+ case "hit":R.sh.push(+d.v);tone(+d.v?988:220,.18,"triangle",.2);if(R.sh.length>=R.ex.a){R.val=R.sh.filter(x=>x===1).length;whistle(1);V.s="res"}render();break;
+ case "undo":R.sh.pop();render();break;
+ case "adj":R.val=Math.max(0,R.val+(+d.v));render();break;
+ case "star":R.s=+d.v;tone(500+R.s*200,.15,"triangle",.2);render();break;
+ case "fin":if(R.s)finish();break;
+ case "next":V=R.T?{s:"tests",p:V.p}:{s:"cat",p:V.p,c:R.ex.c,f:V.f};save();render();break;
+ case "tests":clearT();V={s:"tests",p:V.p};render();break;
+ case "tdet":V.t=d.t;V.s="tdet";render();break;
+ case "tsay":{const t=TI[V.t];speak(t.n+". Aufbau: "+t.set.join(" ")+" So läuft der Test: "+t.rul.join(" "));break}
+ case "tgo":tStart(TI[V.t]);break;
+ case "tadj":R.val=Math.max(0,Math.round((R.val+(+d.v))*10)/10);render();break;
+ case "tagain":{const v=+(R.T.u==="s"?R.val.toFixed(1):R.val);tStart(R.T,R.att.concat([v]));break}
+ case "tsave":tSave();break;
+ case "gate":{const x=6+Math.floor(Math.random()*4),y=6+Math.floor(Math.random()*4);const m=modal('<h2>Nur für Eltern</h2><p>Was ist '+x+' × '+y+'?</p><form><input inputmode="numeric" autofocus><div class="top" style="margin-top:12px"><button class="big" type="submit">OK</button><button type="button" data-x>Abbrechen</button></div></form>');
+  m.querySelector("[data-x]").onclick=()=>m.remove();m.querySelector("form").onsubmit=f=>{f.preventDefault();if(+m.querySelector("input").value===x*y){m.remove();V={s:"par"};render()}else{m.querySelector("p").textContent="Leider falsch. Was ist "+x+" × "+y+"?"}};setTimeout(()=>m.querySelector("input").focus(),50);break}
+ case "sea":S.season=d.v;render();break;
+ case "snd":S.sound=!S.sound;render();break;
+ case "col":P(d.id).col=d.v;render();break;
+ case "add":S.players.push(newPlayer("Neu",7,COLORS[S.players.length%8],S.players.length+1));render();break;
+ case "savep":save();V={s:"home"};render();break;
+ case "bkdl":{const j=JSON.stringify(S,null,1),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="fussball-akademie-sicherung-"+dayKey()+".json";document.body.appendChild(a);a.click();a.remove();S.lastBackup=Date.now();save();render();break}
+ case "bkcp":{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{S.lastBackup=Date.now();save();render();toast("Sicherung kopiert – füg sie z. B. in eine Notiz ein.")}).catch(()=>toast("Kopieren nicht möglich"));break}
+ case "bkpaste":{const m=modal('<h2>Sicherung einfügen</h2><p>Füg hier den kopierten Text ein (z. B. aus der alten Version der Akademie).</p><textarea style="width:100%;min-height:160px;background:rgba(0,0,0,.3);color:inherit;border:2px solid var(--line);border-radius:12px;padding:10px;font:14px monospace"></textarea><div class="top" style="margin-top:12px"><button class="big" data-y>Laden</button><button data-n>Abbrechen</button></div>');m.querySelector("[data-n]").onclick=()=>m.remove();m.querySelector("[data-y]").onclick=()=>{const t=m.querySelector("textarea").value;m.remove();importData(t)};break}
+ case "del":case "rst":{const p=P(d.id);const m=modal('<h2>'+(a==="del"?"Spieler entfernen?":"Fortschritt löschen?")+'</h2><p>'+esc(p.name)+': alle Trainings, XP und Abzeichen gehen verloren.</p><div class="top"><button class="big" data-y>Ja, löschen</button><button data-n>Nein</button></div>');
+  m.querySelector("[data-n]").onclick=()=>m.remove();m.querySelector("[data-y]").onclick=()=>{if(a==="del")S.players=S.players.filter(q=>q!==p);else Object.assign(p,{xp:{},log:[],best:{},badges:[],mis:null,misDone:0});m.remove();render()};break}
+ }});
+document.addEventListener("input",ev=>{const i=ev.target;if(!i.dataset||!i.dataset.k)return;const p=P(i.dataset.id);if(!p)return;p[i.dataset.k]=i.dataset.k==="name"?i.value.slice(0,14):Math.max(0,+i.value||0)});
+function importData(txt){let d;try{d=JSON.parse(txt)}catch(e){toast("Das ist keine gültige Sicherung.");return}
+ if(!d||!Array.isArray(d.players)){toast("Das ist keine gültige Sicherung.");return}
+ const m=modal('<h2>Sicherung laden?</h2><p>Gefunden: '+d.players.map(p=>esc(p.name)+" ("+((p.log||[]).length)+" Trainings)").join(", ")+'.</p><p>Die Daten auf diesem Gerät werden dabei ersetzt.</p><div class="top"><button class="big" data-y>Ja, laden</button><button data-n>Abbrechen</button></div>');
+ m.querySelector("[data-n]").onclick=()=>m.remove();m.querySelector("[data-y]").onclick=()=>{try{localStorage.setItem(KEY+"-vor-import",JSON.stringify(S))}catch(e){}S=migrate(d);save();m.remove();V={s:"home"};render();toast("Sicherung geladen!")}}
+document.addEventListener("change",ev=>{if(ev.target.id!=="bkfile")return;const f=ev.target.files[0];if(!f)return;f.text().then(importData)});
+/* Updates: neuer Service Worker wartet, bis jemand auf "Aktualisieren" tippt */
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+  const offer=w=>{if(!w||$(".upd"))return;const d=document.createElement("div");d.className="upd";d.innerHTML='<span>Neue Version verfügbar!</span><button class="big" style="min-height:48px;padding:8px 16px;font-size:16px">Aktualisieren</button>';document.body.appendChild(d);d.querySelector("button").onclick=()=>{save();w.postMessage("skipWaiting")}};
+  if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+  reg.addEventListener("updatefound",()=>{const w=reg.installing;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)offer(w)})});
+  const chk=()=>reg.update().catch(()=>{});setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});
+ }).catch(()=>{});
+ let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload()}});
+}
+/* Sicherungs-Erinnerung für Eltern auf der Startseite */
+const backupDue=()=>S.players.some(p=>p.log.length>0)&&(!S.lastBackup||Date.now()-S.lastBackup>30*864e5);
+document.addEventListener("keydown",ev=>{if(V.s==="run"&&ev.key===" "){const b=$('[data-a="rep"],[data-a="lap"]');if(b){ev.preventDefault();b.click()}}});
+render();
+}
+</script>
+</body>
+</html>

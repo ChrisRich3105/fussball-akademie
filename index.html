@@ -85,6 +85,10 @@ canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @keyframes pulse{50%{transform:scale(1.08)}}
 .anim{position:relative;aspect-ratio:240/206;max-width:560px;margin:16px 0 6px;background:rgba(0,0,0,.22);border-radius:22px;box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
 .anim svg{position:absolute;inset:0}.anim .ctls{position:absolute;right:10px;top:10px;display:flex;gap:6px}.anim .ctl{min-height:40px;padding:6px 12px;font-size:14px;background:rgba(0,0,0,.5)}
+.ex{position:relative}.ex.done{background:rgba(158,240,26,.16);box-shadow:inset 0 0 0 3px #9ef01a}.ex.done b{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#9ef01a}
+.okchip{position:absolute;right:10px;top:-10px;background:#9ef01a;color:#1b1400;font-weight:900;font-size:13px;padding:2px 10px;border-radius:99px;box-shadow:0 3px 0 #5c8f0e}
+.mdots{display:flex;gap:6px}.mdots i{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px var(--line)}.mdots i.on{background:#9ef01a;box-shadow:none}
+.mwin{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 14px;border-radius:14px;background:#9ef01a;color:#1b1400;font-size:18px}.mwin .ic{width:32px;height:32px}
 .cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.cols .pc{max-width:300px;margin:0 auto;width:100%}}
 </style>
@@ -367,7 +371,7 @@ const SCHEMA=2;
 /* Migration: ältere Datenstände werden hier auf den aktuellen Aufbau gebracht. Nie Felder löschen, nur ergänzen. */
 function migrate(d){d.schema=d.schema||1;d.players=d.players||[];d.players.forEach(p=>{p.xp=p.xp||{};p.log=p.log||[];p.best=p.best||{};p.badges=p.badges||[];p.tests=p.tests||{};p.misDone=p.misDone||0});if(d.season==null)d.season="auto";if(d.sound==null)d.sound=true;d.schema=SCHEMA;return d}
 migrate(S);
-const APP_VERSION="1.3.0";
+const APP_VERSION="1.3.1";
 let PERSIST=null;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen – bitte eine Sicherung herunterladen!")}
  if(PERSIST===null&&navigator.storage&&navigator.storage.persist){PERSIST=false;navigator.storage.persist().then(v=>{PERSIST=v}).catch(()=>{})}}
@@ -383,9 +387,10 @@ const tier=p=>{const i=rankI(p);return i<2?0:i<4?1:i<7?2:3};
 const days=p=>new Set(p.log.map(l=>dayKey(new Date(l.t))));
 function streak(p){const d=days(p);const x=new Date();if(!d.has(dayKey(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(dayKey(x))){n++;x.setDate(x.getDate()-1)}return n}
 const avail=()=>EX.filter(e=>season()==="sommer"||e.w==="in");
-function mission(p){const k=dayKey();if(p.mis&&p.mis.d===k)return p.mis;let h=0;for(const ch of k+p.id)h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>(h=(h*1103515245+12345)>>>0)/4294967296;
+/* Tagesmission: einmal pro Tag und Spieler auswählen und sofort speichern, damit sie bis Mitternacht gleich bleibt */
+function mission(p){const k=dayKey();if(p.mis&&p.mis.d===k&&p.mis.ids.length&&p.mis.ids.every(id=>EXI[id]))return p.mis;let h=0;for(const ch of k+p.id)h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>(h=(h*1103515245+12345)>>>0)/4294967296;
  const pool=avail().filter(e=>e.l<=(p.age<=6?2:3));const cats=[...new Set(pool.map(e=>e.c))].sort(()=>rnd()-.5).slice(0,3);
- p.mis={d:k,ids:cats.map(c=>{const o=pool.filter(e=>e.c===c);return o[Math.floor(rnd()*o.length)].id}),done:[]};return p.mis}
+ p.mis={d:k,ids:cats.map(c=>{const o=pool.filter(e=>e.c===c);return o[Math.floor(rnd()*o.length)].id}),done:[]};save();return p.mis}
 const BADGES=[
 ["first","Anpfiff","Erstes Training",p=>p.log.length>=1],
 ["t10","Trainingsfleißig","10 Trainings",p=>p.log.length>=10],
@@ -443,11 +448,13 @@ function vDash(){const p=P(V.p),m=mission(p),x=totalXP(p),ri=rankI(p),nx=RANKS[r
  '<div style="display:grid;gap:16px"><div><h1>Hallo '+esc(p.name)+'!</h1><div class="muted">'+(st?"Du trainierst schon "+st+" Tag"+(st>1?"e":"")+" am Stück. Weiter so!":"Heute ist ein super Tag zum Trainieren.")+'</div></div>'+
  '<div class="panel"><div class="top" style="margin:0 0 8px"><b class="sp">'+RANKS[ri][1]+' · '+x+' XP</b><span class="chip">'+svg(IC.fire)+' '+st+'</span></div><div class="bar"><i style="width:'+(nx?Math.round((x-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):100)+'%"></i></div><div class="small muted" style="margin-top:6px">'+(nx?"Noch "+(nx[0]-x)+" XP bis "+nx[1]:"Höchster Rang erreicht!")+'</div></div>'+
  '<div class="panel" style="box-shadow:inset 0 0 0 3px '+(testsOpen(p)?"var(--red)":"var(--yel)")+'"><div class="top" style="margin:0"><span class="sp"><h3>Monatstest '+monName(monKey())+'</h3><span class="small muted">'+(()=>{const m=p.tests[monKey()]||{},av=tAvail(),dn=av.filter(t=>m[t.id]!=null).length;return dn+" von "+av.length+" Tests erledigt"+(dn<av.length?" – miss dich und vergleich dich mit dem letzten Monat!":" – super, alles gemessen!")})()+'</span></span><button class="big" data-a="tests">'+svg(IC.test)+' Zum Test</button></div></div>'+
- '<div class="panel"><h3>Mission des Tages <span class="chip">'+m.done.length+'/3</span></h3><div class="small muted" style="margin:4px 0 10px">Schaff alle drei für 50 Bonus-XP!</div><div style="display:grid;gap:8px">'+m.ids.map(id=>{const e=EXI[id];return exBtn(e,p,m.done.includes(id))}).join("")+'</div></div></div></div>'+
+ '<div class="panel"'+(m.done.length>=m.ids.length?' style="box-shadow:inset 0 0 0 3px #9ef01a"':'')+'><div class="top" style="margin:0"><h3 class="sp">Mission des Tages</h3><span class="mdots">'+m.ids.map(id=>'<i class="'+(m.done.includes(id)?"on":"")+'"></i>').join("")+'</span></div>'+
+ (m.done.length>=m.ids.length?'<div class="mwin pop">'+svg(IC.cup)+'<b>Mission erfüllt! +50 Bonus-XP</b></div>':'<div class="small muted" style="margin:4px 0 10px">'+(m.done.length?"Super! Noch "+(m.ids.length-m.done.length)+" – dann gibt es 50 Bonus-XP!":"Schaff alle drei für 50 Bonus-XP!")+'</div>')+
+ '<div style="display:grid;gap:8px">'+m.ids.map(id=>exBtn(EXI[id],p,m.done.includes(id),1)).join("")+'</div></div></div></div>'+
  '<h2 style="margin:30px 0 14px">Was willst du verbessern?</h2><div class="grid">'+CATS.map(c=>{const v=p.xp[c.id]||0,n=avail().filter(e=>e.c===c.id).length;return '<button class="tile" data-a="cat" data-c="'+c.id+'"><span class="hd"><span class="ico" style="background:'+c.col+'">'+svg(IC[c.id],"ic")+'</span><span><h3>'+c.n+'</h3><span class="small muted">'+c.d+'</span></span></span><span class="top" style="margin:auto 0 0"><b class="sp">Level '+catLvl(v)+'</b><span class="small muted">'+n+' Übungen</span></span><span class="bar"><i style="width:'+(v%100)+'%;background:'+c.col+'"></i></span></button>'}).join("")+'</div>'+
  '<div class="grid" style="margin-top:22px"><div class="panel"><h3 style="margin-bottom:10px">Die letzten 14 Tage</h3><div class="cal">'+cal+'</div></div><div class="panel"><h3 style="margin-bottom:10px">Abzeichen '+got.length+'/'+BADGES.length+'</h3><div class="small muted">'+(got.length?got.map(b=>esc(b[1])).join(" · "):"Noch keins – starte dein erstes Training!")+'</div></div></div>'+
  '<div class="top" style="margin-top:22px"><button class="big" data-a="stats">'+svg(IC.stat)+' Statistik, Rekorde und Abzeichen</button></div></div>'}
-function exBtn(e,p,done){const b=p.best[e.id],c=CAT[e.c];return '<button class="ex" data-a="ex" data-e="'+e.id+'"><span class="ico" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:'+(done?"#9ef01a":c.col)+';color:#1b1400">'+svg(done?'<path d="M5 12l5 5 9-10"/>':IC[e.c])+'</span><span><b>'+esc(e.n)+'</b><br><span class="small muted">'+GOAL(e)+(b!=null?" · Rekord: "+b+" "+esc(e.u):"")+'</span></span><span><span class="dots" title="Schwierigkeit">'+"●".repeat(e.l)+"○".repeat(3-e.l)+'</span><br><span class="small muted">'+(e.w==="out"?"draußen":"drinnen")+'</span></span></button>'}
+function exBtn(e,p,done,mis){const b=p.best[e.id],c=CAT[e.c];return '<button class="ex'+(done?" done":"")+'" data-a="ex" data-e="'+e.id+'"'+(mis?' data-m="1"':'')+'><span class="ico" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:'+(done?"#9ef01a":c.col)+';color:#1b1400">'+svg(done?'<path d="M5 12l5 5 9-10"/>':IC[e.c])+'</span><span><b>'+esc(e.n)+'</b><br><span class="small muted">'+GOAL(e)+(b!=null?" · Rekord: "+b+" "+esc(e.u):"")+'</span></span><span><span class="dots" title="Schwierigkeit">'+"●".repeat(e.l)+"○".repeat(3-e.l)+'</span><br><span class="small muted">'+(e.w==="out"?"draußen":"drinnen")+'</span></span>'+(done?'<span class="okchip">Geschafft!</span>':'')+'</button>'}
 function vCat(){const p=P(V.p),c=CAT[V.c],f=V.f||"alle";let list=avail().filter(e=>e.c===c.id);if(f!=="alle")list=list.filter(e=>f==="in"?e.w==="in":e.w==="out");
  return '<div class="wrap"><div class="top">'+backBtn("dash")+'<span class="sp"></span>'+seasonChip()+'</div><div class="top"><span class="ico" style="width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:'+c.col+';color:#1b1400">'+svg(IC[c.id],"ic")+'</span><div class="sp"><h1>'+c.n+'</h1><div class="muted">Level '+catLvl(p.xp[c.id])+' · '+(p.xp[c.id]||0)+' XP · '+c.d+'</div></div></div>'+
  (season()==="sommer"?'<div class="top">'+["alle","in","out"].map(k=>'<button data-a="filt" data-f="'+k+'" style="'+(f===k?"background:var(--yel);color:#1b1400":"")+'">'+({alle:"Alle",in:"Drinnen",out:"Draußen"})[k]+'</button>').join("")+'</div>':'<div class="tip" style="margin-bottom:16px">Zimmer-Modus: Platz freiräumen, nur mit Softball oder Sockenball schießen, Hallenschuhe oder barfuß.</div>')+
@@ -471,7 +478,7 @@ function vRes(){if(R.T)return vTres();const e=R.ex,ask=["zaehl","rekord"].includ
  return '<div class="wrap" style="max-width:640px"><div class="stage"><h1 class="pop">'+(e.t==="stopp"?fmt(R.val)+" Sekunden!":e.t==="treffer"?R.val+" von "+e.a+" Treffern!":"Geschafft!")+'</h1>'+
  (ask?'<div class="disp" style="font-size:22px">Wie viele '+esc(e.u)+' hast du geschafft?</div><div class="step"><button data-a="adj" data-v="-5">−5</button><button data-a="adj" data-v="-1">−1</button><b>'+R.val+'</b><button data-a="adj" data-v="1">+1</button><button data-a="adj" data-v="5">+5</button></div>':"")+
  '<div class="disp" style="font-size:22px">Wie gut hat es geklappt?</div><div class="stars top" style="justify-content:center">'+[1,2,3].map(i=>'<button aria-label="'+i+' Sterne" data-a="star" data-v="'+i+'" class="'+(R.s>=i?"on":"")+'">★</button>').join("")+'</div><button class="big" data-a="fin"'+(R.s?"":" disabled style=\"opacity:.4\"")+'>Training abschließen</button></div></div>'}
-function vRew(){const w=R.rew,p=P(V.p);return '<div class="wrap" style="max-width:640px"><div class="stage"><div class="disp pop" style="font-size:clamp(48px,14vw,96px);color:var(--yel)">+'+w.xp+' XP</div>'+(w.msg?'<h2 class="pop">'+esc(w.msg)+'</h2><div class="tip">Tipp für Mama oder Papa: Nach dem Monatstest eine Sicherung machen (Elternbereich).</div>':"")+(w.rec?'<h2 class="pop">Neuer Rekord: '+w.rec+'!</h2>':"")+(w.mis?'<h2 class="pop">Tagesmission geschafft! +50 XP</h2>':"")+(w.lvl?'<h2 class="pop">'+esc(CAT[R.ex.c].n)+' jetzt Level '+w.lvl+'!</h2>':"")+(w.rank?'<h2 class="pop">Neuer Rang: '+esc(w.rank)+'!</h2>':"")+
+function vRew(){const w=R.rew,p=P(V.p);return '<div class="wrap" style="max-width:640px"><div class="stage"><div class="disp pop" style="font-size:clamp(48px,14vw,96px);color:var(--yel)">+'+w.xp+' XP</div>'+(w.msg?'<h2 class="pop">'+esc(w.msg)+'</h2><div class="tip">Tipp für Mama oder Papa: Nach dem Monatstest eine Sicherung machen (Elternbereich).</div>':"")+(w.rec?'<h2 class="pop">Neuer Rekord: '+w.rec+'!</h2>':"")+(w.mis?'<h2 class="pop">Tagesmission geschafft! +50 XP</h2>':"")+(w.misProg?'<h2 class="pop">Tagesmission: '+w.misProg+' geschafft!</h2>':"")+(w.lvl?'<h2 class="pop">'+esc(CAT[R.ex.c].n)+' jetzt Level '+w.lvl+'!</h2>':"")+(w.rank?'<h2 class="pop">Neuer Rang: '+esc(w.rank)+'!</h2>':"")+
  (w.bad.length?'<div class="badges" style="width:100%">'+w.bad.map(b=>'<div class="bd pop">'+badgeSvg(BADGES.findIndex(x=>x[0]===b[0]),"#ffd60a")+esc(b[1])+'</div>').join("")+'</div>':"")+'<div style="width:min(100%,280px)">'+card(p,0)+'</div><button class="big" data-a="next">Weiter</button></div></div>'}
 function spark(t,h,W,H){if(!h.length)return "";const vs=h.map(x=>x[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1,n=h.length;
  const pts=h.map((x,i)=>[n===1?W/2:12+i*(W-24)/(n-1),t.dir>0?H-14-(x[1]-mn)/rg*(H-28):14+(x[1]-mn)/rg*(H-28)]);
@@ -533,10 +540,10 @@ function tick(){const e=R.ex,now=Date.now();if(R.pz)return;const el=(now-R.t0-R.
 function finish(){const p=P(V.p),e=R.ex,m=mission(p),r0=rankI(p),l0=catLvl(p.xp[e.c]);let xp=10+5*e.l+R.s*5,rec=null,mis=false;
  if(e.t==="wdh")R.val=R.n;
  if(HASREC(e.t)&&(e.t!=="zaehl"&&e.t!=="rekord"||R.val>0)){const b=p.best[e.id],better=b==null||(e.t==="stopp"?R.val<b:R.val>b);if(better&&(e.t!=="treffer"||R.val>0)){if(b!=null)xp+=20;p.best[e.id]=R.val;rec=(e.t==="stopp"?fmt(R.val):R.val)+" "+e.u}}
- if(m.ids.includes(e.id)&&!m.done.includes(e.id)){m.done.push(e.id);if(m.done.length===m.ids.length){xp+=50;p.misDone++;mis=true}}
+ let misProg=null;if(m.ids.includes(e.id)){R.misDash=true;if(!m.done.includes(e.id)){m.done.push(e.id);misProg=m.done.length+" von "+m.ids.length;if(m.done.length===m.ids.length){xp+=50;p.misDone++;mis=true}}}
  p.xp[e.c]=(p.xp[e.c]||0)+xp;p.log.push({t:Date.now(),e:e.id,c:e.c,x:xp,v:R.val,s:R.s,w:e.w});if(p.log.length>600)p.log=p.log.slice(-600);
  const bad=checkBadges(p);const l1=catLvl(p.xp[e.c]),r1=rankI(p);
- R.rew={xp:xp,rec:rec,mis:mis,bad:bad,lvl:l1>l0?l1:0,rank:r1>r0?RANKS[r1][1]:""};save();V.s="rew";render();cheer();confetti()}
+ R.rew={xp:xp,rec:rec,mis:mis,misProg:mis?null:misProg,bad:bad,lvl:l1>l0?l1:0,rank:r1>r0?RANKS[r1][1]:""};save();V.s="rew";render();cheer();confetti()}
 /* Events */
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,d=b.dataset;ac();
  switch(a){
@@ -545,7 +552,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
  case "dash":clearT();V={s:"dash",p:V.p};render();break;
  case "cat":clearT();if(d.c)V.c=d.c;V.f=V.f||"alle";V.s="cat";if(!V.c)V.s="dash";render();break;
  case "filt":V.f=d.f;render();break;
- case "ex":V.e=d.e;V.c=EXI[d.e].c;V.s="ex";render();break;
+ case "ex":V.e=d.e;V.c=EXI[d.e].c;V.fromMis=!!d.m;V.s="ex";render();break;
  case "say":{const e=EXI[V.e];speak(e.n+". "+GOAL(e)+". Du brauchst: "+e.eq.join(", ")+". "+e.st.join(" ")+" Trainer-Tipp: "+e.tip);break}
  case "go":startRun(EXI[V.e]);break;
  case "stats":V.s="stats";render();break;
@@ -558,7 +565,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
  case "adj":R.val=Math.max(0,R.val+(+d.v));render();break;
  case "star":R.s=+d.v;tone(500+R.s*200,.15,"triangle",.2);render();break;
  case "fin":if(R.s)finish();break;
- case "next":V=R.T?{s:"tests",p:V.p}:{s:"cat",p:V.p,c:R.ex.c,f:V.f};save();render();break;
+ case "next":V=R.T?{s:"tests",p:V.p}:R.misDash?{s:"dash",p:V.p}:{s:"cat",p:V.p,c:R.ex.c,f:V.f};save();render();break;
  case "tests":clearT();V={s:"tests",p:V.p};render();break;
  case "tdet":V.t=d.t;V.s="tdet";render();break;
  case "tsay":{const t=TI[V.t];speak(t.n+". Aufbau: "+t.set.join(" ")+" So läuft der Test: "+t.rul.join(" "));break}
@@ -602,6 +609,7 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){
 const hasData=()=>S.players.some(p=>p.log.length>0||Object.keys(p.tests||{}).length>0);
 const backupDue=()=>hasData()&&(!S.lastBackup||Date.now()-S.lastBackup>14*864e5||(S.lastTestSave||0)>S.lastBackup);
 const backupWhy=()=>!S.lastBackup?"Es gibt noch keine Sicherung.":(S.lastTestSave||0)>S.lastBackup?"Seit der letzten Sicherung gibt es neue Testergebnisse.":"Die letzte Sicherung ist "+Math.floor((Date.now()-S.lastBackup)/864e5)+" Tage her.";
+if(!S.updated)save();
 document.addEventListener("keydown",ev=>{if(V.s==="run"&&ev.key===" "){const b=$('[data-a="rep"],[data-a="lap"]');if(b){ev.preventDefault();b.click()}}});
 render();
 }

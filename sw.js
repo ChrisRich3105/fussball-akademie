@@ -1,7 +1,7 @@
 /* Service Worker der Fußball-Akademie.
    Bei jedem Release VERSION erhöhen (tools/bump-version.sh macht das).
    Die Trainingsdaten liegen im localStorage des Browsers und werden hier NIE angefasst. */
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 const CACHE = "akademie-" + VERSION;
 const CORE = ["./", "index.html", "anim.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
